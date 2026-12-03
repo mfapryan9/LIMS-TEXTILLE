@@ -41,7 +41,7 @@ describe("laporan kinerja (rentang tanggal custom)", () => {
     ];
     const rep = buildReport(rows, "", "", "2026-11-16");
     expect(rep.avgWaitHours).toBeCloseTo(3);
-    expect(rep.byProcessor.map((x) => x.name)).toContain("Operator Lab (data lama)");
+    expect(rep.byProcessor.map((x) => x.name)).toContain("Operator Lab (data riwayat)");
   });
 
   it("format durasi jam / hari", () => {

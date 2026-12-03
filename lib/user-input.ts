@@ -23,7 +23,7 @@ export function normalizeUsername(raw: unknown): string {
 }
 
 export function checkUsername(username: string): string | null {
-  if (!/^[a-z0-9._-]{3,30}$/.test(username)) return "Username 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau strip (tanpa spasi)";
+  if (!/^[a-z0-9._-]{3,30}$/.test(username)) return "Username 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung (tanpa spasi)";
   if (!/^[a-z0-9]/.test(username)) return "Username harus diawali huruf atau angka";
   return null;
 }
@@ -37,7 +37,7 @@ export function checkName(name: string): string | null {
 export function checkPassword(password: unknown): string | null {
   if (typeof password !== "string" || password.length < PASSWORD_MIN) return `Password minimal ${PASSWORD_MIN} karakter`;
   if (password.length > 72) return "Password maksimal 72 karakter"; // batas bcrypt
-  if (password.trim() !== password) return "Password tidak boleh diawali / diakhiri spasi";
+  if (password.trim() !== password) return "Password tidak boleh diawali atau diakhiri spasi";
   return null;
 }
 

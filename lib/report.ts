@@ -106,7 +106,7 @@ export function buildReport(all: ReportSource[], from: string, to: string, today
     avgWaitHours: mean(rows.filter(timed).map((r) => hoursBetween(r.createdAt, r.processStartedAt!))),
     avgProcessHours: mean(done.filter((r) => timed(r) && r.completedAt).map((r) => hoursBetween(r.processStartedAt!, r.completedAt!))),
     avgLabDays: mean(done.map((r) => r.labDays)),
-    byProcessor: groupStats(rows, (r) => (r.processorName === LEGACY_PROCESSOR ? `${LEGACY_PROCESSOR} (data lama)` : r.processorName)),
+    byProcessor: groupStats(rows, (r) => (r.processorName === LEGACY_PROCESSOR ? `${LEGACY_PROCESSOR} (data riwayat)` : r.processorName)),
     byMachine: groupStats(rows, (r) => r.machineName),
   };
 }

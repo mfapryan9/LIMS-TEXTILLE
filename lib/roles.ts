@@ -172,7 +172,7 @@ export function deriveNotifications(rows: NotifSource[], roleCode: string, seenA
       out.push({
         key: `change-${c.id}`, type: "CHANGE", sampleId: c.sampleId, at, unread: at > seen,
         title: `Permintaan ${CHANGE_LABEL[c.type]} ${c.label}`,
-        detail: `Dari PPIC${c.requesterName ? ` (${c.requesterName})` : ""} · menunggu validasi lab${c.reason ? ` · ${c.reason}` : ""}`,
+        detail: `Dari PPIC${c.requesterName ? ` (${c.requesterName})` : ""} · menunggu validasi laboratorium${c.reason ? ` · ${c.reason}` : ""}`,
       });
     }
     if (isPpic && c.status !== "PENDING" && c.decidedAt) {
@@ -182,7 +182,7 @@ export function deriveNotifications(rows: NotifSource[], roleCode: string, seenA
         out.push({
           key: `change-${c.id}`, type: "CHANGE_RESULT", sampleId: c.type === "DELETE" && ok ? null : c.sampleId, at, unread: at > seen,
           title: `Permintaan ${CHANGE_LABEL[c.type]} ${c.label} ${ok ? "disetujui" : "ditolak"} lab`,
-          detail: `${c.decidedByName ? `Oleh ${c.decidedByName}` : "Divalidasi lab"}${c.decisionNote ? ` · ${c.decisionNote}` : ""}`,
+          detail: `${c.decidedByName ? `Oleh ${c.decidedByName}` : "Divalidasi laboratorium"}${c.decisionNote ? ` · ${c.decisionNote}` : ""}`,
         });
       }
     }

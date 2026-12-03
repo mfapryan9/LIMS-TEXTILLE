@@ -139,7 +139,7 @@ function ChangeReview({ row, actions, canDecide }: { row: SampleRow; actions: Sa
           </span>
         )
       ) : (
-        <p className="mt-2 font-medium text-amber-800">Menunggu validasi bagian lab</p>
+        <p className="mt-2 font-medium text-amber-800">Menunggu validasi bagian laboratorium</p>
       )}
       {err}
     </div>
@@ -280,7 +280,7 @@ export function ProcessInfo({ r }: { r: SampleRow }) {
       <div className="mt-1.5 space-y-1 text-xs">
         <p className="flex items-center gap-1 font-medium text-emerald-700">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          {r.processorName ? `Selesai oleh ${r.processorName}` : r.approvedTrialNo ? `ACC pada uji ke-${r.approvedTrialNo}` : "Selesai"}
+          {r.processorName ? `Selesai oleh ${r.processorName}` : "Selesai"}
           {r.completedAt ? ` · ${fmtStamp(r.completedAt)}` : ""}
         </p>
         <p className="inline-flex items-center gap-1 text-ink-soft"><Timer className="h-3.5 w-3.5" aria-hidden />Selesai dalam {r.completedAt ? fmtHours(doneHours(r)) : fmtDays(r.labDays)}</p>
@@ -303,7 +303,7 @@ export function ProcessInfo({ r }: { r: SampleRow }) {
           <Hourglass className="h-3.5 w-3.5" aria-hidden />{r.status === "MENUNGGU" ? "Belum diproses" : "Diproses"} {fmtHours(wait)}
         </p>
       )}
-      {wait === null && <p className="inline-flex items-center gap-1" title="Lama sejak pengajuan masuk lab"><Timer className="h-3.5 w-3.5" aria-hidden />{fmtDays(r.labDays)} di lab</p>}
+      {wait === null && <p className="inline-flex items-center gap-1" title="Lama sejak pengajuan masuk laboratorium"><Timer className="h-3.5 w-3.5" aria-hidden />{fmtDays(r.labDays)} di lab</p>}
     </div>
   );
 }
@@ -317,7 +317,7 @@ export function SampleTable({ rows, user, actions, highlightId, onEdit, canReord
       <div className="flex flex-col items-center rounded-2xl bg-white px-6 py-14 text-center shadow-card ring-1 ring-line">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-canvas text-ink-soft"><Inbox className="h-6 w-6" aria-hidden /></span>
         <p className="mt-3 font-semibold">Tidak ada pengajuan yang cocok</p>
-        <p className="mt-1 text-sm text-ink-soft">Ubah kata kunci atau reset filter untuk melihat semua pengajuan.</p>
+        <p className="mt-1 text-sm text-ink-soft">Ubah kata kunci atau atur ulang filter untuk menampilkan seluruh pengajuan.</p>
       </div>
     );
 
@@ -327,7 +327,7 @@ export function SampleTable({ rows, user, actions, highlightId, onEdit, canReord
   return (
     <div className="scrollbar-thin overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-line">
       <table className="w-full min-w-[80rem] text-sm">
-        <caption className="sr-only">Pengajuan ke lab: urgent paling atas, lalu Critical Ratio terkecil</caption>
+        <caption className="sr-only">Pengajuan ke laboratorium: urgent paling atas, diikuti Critical Ratio terkecil</caption>
         <thead className="border-b border-line bg-surface/60 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
           <tr>
             <th scope="col" className="w-12 px-4 py-3">#</th>

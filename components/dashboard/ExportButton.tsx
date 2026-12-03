@@ -25,7 +25,7 @@ const COLUMNS: { header: string; width?: number; get: (r: SampleRow) => string |
   { header: "Pemroses", width: 26, get: (r) => r.processorName },
   { header: "Mulai diproses", width: 20, get: (r) => (r.processStartedAt ? fmtStamp(r.processStartedAt) : null) },
   { header: "Selesai", width: 20, get: (r) => (r.completedAt ? fmtStamp(r.completedAt) : r.approvedAt ? fmtDate(r.approvedAt) : null) },
-  { header: "Lama di lab (hari)", width: 12, get: (r) => r.labDays },
+  { header: "Lama di laboratorium (hari)", width: 12, get: (r) => r.labDays },
   { header: "Resep / catatan hasil", width: 28, get: (r) => r.resultNote ?? r.approvedNotes },
   { header: "Deskripsi order", width: 30, get: (r) => r.problemDescription },
   { header: "Deskripsi warna", width: 26, get: (r) => r.colorDirection },
@@ -60,7 +60,7 @@ export function ExportButton({ label = "Unduh Excel", build }: { label?: string;
             await downloadXlsx(filename, sheets);
           } catch (e) {
             console.error(e);
-            setError("Gagal membuat file Excel");
+            setError("File Excel gagal dibuat");
           } finally {
             setBusy(false);
           }

@@ -43,7 +43,7 @@ async function runOcr(pages: HTMLCanvasElement[], psm: "6" | "11", onProgress: (
   const worker = await createWorker("ind+eng", 1, {
     logger: (m: { status: string; progress: number }) => {
       const reading = m.status.startsWith("recognizing");
-      const label = reading ? (psm === "11" ? "Membaca ulang (mode tabel)" : "Membaca teks") : "Menyiapkan pembaca (sekali di awal)";
+      const label = reading ? (psm === "11" ? "Membaca ulang (mode tabel)" : "Membaca teks") : "Menyiapkan pembaca dokumen (hanya pada penggunaan pertama)";
       onProgress(reading ? (page + m.progress) / n : m.progress, n > 1 && reading ? `${label} (halaman ${page + 1}/${n})` : label);
     },
   });
@@ -71,8 +71,8 @@ function LiveCamera({ onCapture, onCancel }: { onCapture: (c: HTMLCanvasElement)
         stream = s;
         if (video.current) video.current.srcObject = s;
       })
-      .catch(() => setError("Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau gunakan tombol unggah foto."));
-    if (!navigator.mediaDevices) setError("Browser ini tidak mendukung kamera langsung. Gunakan tombol unggah foto.");
+      .catch(() => setError("Kamera tidak dapat dibuka. Izinkan akses kamera pada browser atau gunakan tombol unggah foto."));
+    if (!navigator.mediaDevices) setError("Browser ini tidak mendukung akses kamera secara langsung. Gunakan tombol unggah foto.");
     return () => stream?.getTracks().forEach((t) => t.stop());
   }, []);
 
@@ -95,7 +95,7 @@ function LiveCamera({ onCapture, onCancel }: { onCapture: (c: HTMLCanvasElement)
           <video ref={video} autoPlay playsInline muted className="aspect-[4/3] w-full object-contain" />
         </div>
       )}
-      <p className="text-xs text-ink-muted">Posisikan seluruh lembar permintaan pengujian di dalam bingkai, tegak lurus, dengan cahaya cukup.</p>
+      <p className="text-xs text-ink-muted">Posisikan seluruh lembar permintaan pengujian di dalam bingkai, tegak lurus, dengan pencahayaan yang cukup.</p>
       <div className="flex gap-2">
         {!error && <button type="button" onClick={capture} className={primaryBtn}><Camera className="h-4 w-4" aria-hidden />Ambil foto</button>}
         <button type="button" onClick={onCancel} className={ghostBtn}>Batal</button>
@@ -246,13 +246,13 @@ export function SampleForm(props: {
       if (f.includes("processTypeId" as SpkField)) setAddProcess(false);
       setFound(new Set(f));
       setOcr({ state: "done", progress: 1, label: "", text });
-      setNotice(f.length ? `${f.length} kolom terisi dari ${qrp ? "file QRP" : "foto"}. Periksa kembali sebelum menyimpan.` : "Teks terbaca, tetapi tidak ada kolom yang dikenali. Isi form secara manual.");
+      setNotice(f.length ? `${f.length} kolom terisi dari ${qrp ? "file QRP" : "foto"}. Periksa kembali sebelum menyimpan.` : "Teks berhasil dibaca, tetapi tidak ada kolom yang dikenali. Silakan isi form secara manual.");
     } catch (e) {
       console.error(e);
       setOcr({ state: "error", progress: 0, label: "", text: "" });
       setError(qrp
         ? "File QRP gagal dibaca. Pastikan file berasal dari cetakan Permintaan Pengujian sistem perusahaan dan tidak rusak."
-        : "Foto gagal dibaca. Pastikan koneksi internet aktif (data bahasa OCR diunduh saat pertama kali) lalu coba lagi.");
+        : "Foto gagal dibaca. Pastikan koneksi internet aktif (data bahasa OCR diunduh pada penggunaan pertama), lalu coba kembali.");
     }
   }
 
@@ -270,7 +270,7 @@ export function SampleForm(props: {
       // SPK yang sama, warna berikutnya: pertahankan data SPK, kosongkan data warna
       setValues((v) => ({ ...v, colorCode: "", colorName: "", colorDirection: "", parties: [""] }));
       setFound((f) => new Set(Array.from(f).filter((k) => !["colorCode", "colorName", "colorDirection", "parties"].includes(k))));
-      setNotice(`Terkirim: order ${values.orderNo}${values.colorCode ? ` · CM ${normalizeCm(values.colorCode)}` : ""}. Lanjutkan isi No. CM berikutnya.`);
+      setNotice(`Terkirim: order ${values.orderNo}${values.colorCode ? ` · CM ${normalizeCm(values.colorCode)}` : ""}. Lanjutkan pengisian No. CM berikutnya.`);
     });
   }
 
@@ -289,7 +289,7 @@ export function SampleForm(props: {
             </span>
             <div>
               <h2 className="text-lg font-bold text-ink">{mode === "create" ? "Ajukan ke Lab" : `Edit pengajuan order ${props.initial.orderNo || props.initial.spkNo}`}</h2>
-              <p className="text-xs text-ink-muted">{mode === "create" ? "Isi data pengajuan, atau scan / upload permintaan pengujian (foto atau file QRP) untuk mengisi otomatis, lalu periksa sebelum mengirim." : "Perubahan dikirim ke bagian lab dan baru berlaku setelah divalidasi. Semua perubahan dicatat di audit log."}</p>
+              <p className="text-xs text-ink-muted">{mode === "create" ? "Isi data pengajuan secara manual atau scan/upload permintaan pengujian (foto atau file QRP) agar form terisi otomatis, lalu periksa kembali sebelum mengirim." : "Perubahan dikirim ke bagian laboratorium dan baru berlaku setelah divalidasi. Seluruh perubahan dicatat dalam audit log."}</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="rounded-xl p-2 text-ink-soft transition hover:bg-canvas hover:text-ink" aria-label="Tutup">
@@ -313,7 +313,7 @@ export function SampleForm(props: {
                     <div className="px-6 text-center">
                       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-card"><Camera className="h-7 w-7" aria-hidden /></span>
                       <p className="mt-3 text-sm font-semibold text-ink">Scan / upload permintaan pengujian</p>
-                      <p className="mt-1 text-xs text-ink-soft">Foto (JPG/PNG) atau file .QRP dari sistem. Kolom di samping terisi otomatis dan tetap bisa diedit.</p>
+                      <p className="mt-1 text-xs text-ink-soft">Foto (JPG/PNG) atau file .QRP dari sistem perusahaan. Kolom di samping terisi otomatis dan tetap dapat diubah.</p>
                     </div>
                   )}
                   {ocr.state === "running" && (
@@ -356,15 +356,15 @@ export function SampleForm(props: {
             )}
             {error && <p role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
 
-            <FormSection title="Data order" desc="Nama pengaju, customer, Nomor Order, dan No. CM wajib diisi. Partai opsional dan bisa lebih dari satu.">
+            <FormSection title="Data order" desc="Nama pengaju, customer, Nomor Order, dan No. CM wajib diisi. Partai bersifat opsional dan dapat diisi lebih dari satu.">
               <Field fromPhoto={found.has("requesterName" as SpkField)} label="Nama pengaju">{text("requesterName", "Nama yang mengajukan")}</Field>
-              <Field fromPhoto={found.has("customerName" as SpkField)} label="Nama customer">{text("customerName", "mis. PT Sinar Tekstil")}</Field>
-              <Field fromPhoto={found.has("orderNo" as SpkField)} label="Nomor Order">{text("orderNo", "mis. 26-3012")}</Field>
+              <Field fromPhoto={found.has("customerName" as SpkField)} label="Nama customer">{text("customerName", "Contoh: PT Sinar Tekstil")}</Field>
+              <Field fromPhoto={found.has("orderNo" as SpkField)} label="Nomor Order">{text("orderNo", "Contoh: 26-3012")}</Field>
               <Field fromPhoto={found.has("colorCode" as SpkField)} label="No. CM"><input value={values.colorCode} onChange={(e) => set("colorCode", e.target.value)} onBlur={(e) => set("colorCode", normalizeCm(e.target.value))}
-                  inputMode="decimal" placeholder="angka saja, mis. 13944/3" className={ring("colorCode")} /></Field>
-              <Field fromPhoto={found.has("colorName" as SpkField)} label="Warna">{text("colorName", "mis. Merah marun")}</Field>
+                  inputMode="decimal" placeholder="Hanya angka, contoh: 13944/3" className={ring("colorCode")} /></Field>
+              <Field fromPhoto={found.has("colorName" as SpkField)} label="Warna">{text("colorName", "Contoh: Merah marun")}</Field>
               <Field fromPhoto={found.has("motif" as SpkField)} label="Motif (opsional)"><input value={values.motif} onChange={(e) => set("motif", e.target.value)} onBlur={(e) => set("motif", normalizeMotif(e.target.value))}
-                  placeholder="mis. TR-62" className={ring("motif")} /></Field>
+                  placeholder="Contoh: TR-62" className={ring("motif")} /></Field>
               <div className="text-sm sm:col-span-2">
                 <span className="mb-1.5 flex items-center gap-2 font-medium text-ink">
                   Partai (opsional)
@@ -378,7 +378,7 @@ export function SampleForm(props: {
                 <div className="grid gap-2 sm:grid-cols-2">
                   {values.parties.map((p, i) => (
                     <span key={i} className="flex items-center gap-2">
-                      <input value={p} onChange={(e) => setParty(i, e.target.value)} placeholder={`Partai ${i + 1}, mis. P-0${i + 1}`} aria-label={`Partai ${i + 1}`}
+                      <input value={p} onChange={(e) => setParty(i, e.target.value)} placeholder={`Partai ${i + 1}, contoh: P-0${i + 1}`} aria-label={`Partai ${i + 1}`}
                         className={`${fieldCls} ${found.has("parties" as SpkField) ? "border-brand-300 bg-brand-50/50" : "border-line"}`} />
                       {values.parties.length > 1 && (
                         <button type="button" onClick={() => removeParty(i)} aria-label={`Hapus partai ${i + 1}`} className="shrink-0 rounded-lg p-2 text-ink-soft hover:bg-rose-50 hover:text-rose-600">
@@ -393,14 +393,14 @@ export function SampleForm(props: {
                 </button>
               </div>
             </FormSection>
-            <FormSection title="Proses & jadwal" desc="Pilih dari daftar, atau pilih “+ Tambah baru” bila belum ada. Data baru otomatis masuk daftar pilihan.">
+            <FormSection title="Proses & jadwal" desc="Pilih dari daftar atau gunakan “+ Tambah baru” apabila belum tersedia. Data baru akan otomatis masuk ke daftar pilihan.">
               <Field fromPhoto={found.has("machineId" as SpkField)} label="Kelompok mesin (sheet)">
                 {addMachine ? (
                   <span className="block space-y-2">
-                    <input autoFocus value={values.newMachine} onChange={(e) => set("newMachine", e.target.value)} placeholder="Nama kelompok mesin baru, mis. F. Rotary" className={`${fieldCls} border-brand-300`} />
+                    <input autoFocus value={values.newMachine} onChange={(e) => set("newMachine", e.target.value)} placeholder="Nama kelompok mesin baru, contoh: F. Rotary" className={`${fieldCls} border-brand-300`} />
                     <span className="flex items-center gap-2">
                       <span className="shrink-0 text-xs font-semibold text-ink-muted">p (hari)</span>
-                      <input inputMode="decimal" value={values.newMachineP} onChange={(e) => set("newMachineP", e.target.value)} placeholder="p (hari), mis. 1.5" aria-label="p kelompok mesin baru (hari)" className={`${fieldCls} border-brand-300`} />
+                      <input inputMode="decimal" value={values.newMachineP} onChange={(e) => set("newMachineP", e.target.value)} placeholder="p (hari), contoh: 1.5" aria-label="p kelompok mesin baru (hari)" className={`${fieldCls} border-brand-300`} />
                       <BackToList onClick={() => { setAddMachine(false); setAddProcess(false); set("newMachine", ""); set("newMachineP", ""); }} />
                     </span>
                   </span>
@@ -420,7 +420,7 @@ export function SampleForm(props: {
               <Field fromPhoto={found.has("processTypeId" as SpkField)} label="Proses lab">
                 {addProcess || addMachine ? (
                   <span className="flex items-center gap-2">
-                    <input autoFocus={!addMachine} value={values.newProcess} onChange={(e) => set("newProcess", e.target.value)} placeholder="Nama proses lab baru, mis. PROOF PIGMENT" className={`${fieldCls} border-brand-300 uppercase placeholder:normal-case`} />
+                    <input autoFocus={!addMachine} value={values.newProcess} onChange={(e) => set("newProcess", e.target.value)} placeholder="Nama proses lab baru, contoh: PROOF PIGMENT" className={`${fieldCls} border-brand-300 uppercase placeholder:normal-case`} />
                     {!addMachine && <BackToList onClick={() => { setAddProcess(false); set("newProcess", ""); }} />}
                   </span>
                 ) : (
@@ -446,8 +446,8 @@ export function SampleForm(props: {
               {(addMachine || addProcess) && (
                 <p className="text-xs text-ink-muted sm:col-span-2">
                   {addMachine
-                    ? "Kelompok mesin & proses baru disimpan ke master data bersama p-nya, lalu muncul di daftar pilihan."
-                    : "Proses baru disimpan ke kelompok mesin terpilih (p mengikuti kelompok) dan muncul di daftar pilihan."}
+                    ? "Kelompok mesin dan proses baru disimpan ke master data beserta nilai p-nya, lalu ditampilkan pada daftar pilihan."
+                    : "Proses baru disimpan pada kelompok mesin yang dipilih (nilai p mengikuti kelompok) dan ditampilkan pada daftar pilihan."}
                 </p>
               )}
               <Field fromPhoto={found.has("dueDate" as SpkField)} label="Due date" hint={dueTouched ? undefined : "Otomatis hari ini + 7 hari, dapat diubah"}>
@@ -461,18 +461,18 @@ export function SampleForm(props: {
                   </span>
                   <span className="text-sm">
                     <span className={`flex items-center gap-1 font-semibold ${values.isUrgent ? "text-fuchsia-700" : "text-ink"}`}><Zap className="h-4 w-4" aria-hidden /> Tandai URGENT</span>
-                    <span className="block text-xs text-ink-muted">Langsung paling atas di antrean lab dan notifikasi dikirim ke Kepala PPIC, Kepala Produksi DF & Kepala Laboratorium.</span>
+                    <span className="block text-xs text-ink-muted">Pengajuan langsung ditempatkan paling atas pada antrean laboratorium dan notifikasi dikirim kepada Kepala PPIC, Kepala Produksi DF, serta Kepala Laboratorium.</span>
                   </span>
                 </label>
               )}
             </FormSection>
 
-            <FormSection title="Deskripsi" desc="Keterangan tambahan untuk lab.">
+            <FormSection title="Deskripsi" desc="Keterangan tambahan untuk laboratorium.">
               <Field fromPhoto={found.has("problemDescription" as SpkField)} label="Deskripsi order">
-                <textarea value={values.problemDescription} onChange={(e) => set("problemDescription", e.target.value)} rows={3} maxLength={1000} placeholder="mis. kebutuhan buyer, jumlah kain, catatan khusus" className={ring("problemDescription")} />
+                <textarea value={values.problemDescription} onChange={(e) => set("problemDescription", e.target.value)} rows={3} maxLength={1000} placeholder="Contoh: kebutuhan buyer, jumlah kain, catatan khusus" className={ring("problemDescription")} />
               </Field>
               <Field fromPhoto={found.has("colorDirection" as SpkField)} label="Deskripsi warna">
-                <textarea value={values.colorDirection} onChange={(e) => set("colorDirection", e.target.value)} rows={3} maxLength={200} placeholder="mis. lebih biru dari standar, tone hangat" className={ring("colorDirection")} />
+                <textarea value={values.colorDirection} onChange={(e) => set("colorDirection", e.target.value)} rows={3} maxLength={200} placeholder="Contoh: lebih biru dari standar, tone hangat" className={ring("colorDirection")} />
               </Field>
             </FormSection>
           </section>
@@ -487,7 +487,7 @@ export function SampleForm(props: {
           )}
           <button type="button" disabled={pending || ocr.state === "running"} onClick={() => submit(false)} className={primaryBtn}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
-            {pending ? "Mengirim…" : mode === "create" ? "Kirim pengajuan" : "Kirim permintaan edit ke lab"}
+            {pending ? "Mengirim…" : mode === "create" ? "Kirim pengajuan" : "Kirim permintaan perubahan ke laboratorium"}
           </button>
         </div>
       </div>

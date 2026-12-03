@@ -71,7 +71,7 @@ export function PasswordDialog(props:
     e.preventDefault();
     setError(null);
     if (pw.length < PASSWORD_MIN) return setError(`Password baru minimal ${PASSWORD_MIN} karakter`);
-    if (pw !== pw2) return setError("Konfirmasi password tidak sama");
+    if (pw !== pw2) return setError("Konfirmasi password tidak sesuai");
     start(async () => {
       const res = props.mode === "own" ? await props.onSubmit(oldPw, pw) : await props.onSubmit(pw);
       if (!res.ok) return setError(res.error);
@@ -90,8 +90,8 @@ export function PasswordDialog(props:
         <div className="space-y-4 p-6">
           <p className="rounded-xl bg-emerald-50 px-3.5 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200" role="status">
             {props.mode === "own"
-              ? "Password berhasil diganti. Gunakan password baru saat login berikutnya. Perangkat lain yang masih login akan otomatis keluar."
-              : `Password ${props.targetName} berhasil di-reset dan akun itu otomatis keluar dari semua perangkat. Sampaikan password baru kepada yang bersangkutan.`}
+              ? "Password berhasil diganti. Gunakan password baru pada login berikutnya. Perangkat lain yang masih login akan keluar secara otomatis."
+              : `Password ${props.targetName} berhasil diatur ulang dan akun tersebut keluar secara otomatis dari semua perangkat. Sampaikan password baru kepada pengguna yang bersangkutan.`}
           </p>
           <div className="flex justify-end"><button type="button" onClick={props.onClose} className={primaryBtn}>Selesai</button></div>
         </div>

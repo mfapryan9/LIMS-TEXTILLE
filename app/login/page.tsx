@@ -7,11 +7,11 @@ import { LoginForm } from "./LoginForm";
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
-  { icon: Gauge, title: "Prioritas Critical Ratio", text: "Antrean otomatis berdasarkan CR hari ini per kelompok mesin." },
-  { icon: Zap, title: "Pengajuan PPIC & Urgent", text: "PPIC mengajukan ke lab; urgent langsung teratas dan dipantau kepala." },
-  { icon: ScanLine, title: "Scan/Upload Permintaan Pengujian", text: "Foto atau file QRP permintaan pengujian, kolom terisi otomatis lalu tinggal diperiksa." },
-  { icon: Camera, title: "Foto Hasil Uji", text: "Lab memproses per grup dan menyelesaikan dengan foto resep hasil uji." },
-  { icon: BarChart3, title: "Laporan Kinerja & Excel", text: "Rekap kinerja lab per rentang tanggal dan unduh data ke Excel." },
+  { icon: Gauge, title: "Prioritas Critical Ratio", text: "Antrean disusun otomatis berdasarkan nilai CR terkini pada setiap kelompok mesin." },
+  { icon: Zap, title: "Pengajuan PPIC dan Urgent", text: "PPIC mengajukan sampel ke laboratorium; pengajuan urgent ditempatkan paling atas dan dipantau kepala bagian." },
+  { icon: ScanLine, title: "Scan/Upload Permintaan Pengujian", text: "Foto atau file QRP permintaan pengujian mengisi form secara otomatis untuk kemudian diperiksa." },
+  { icon: Camera, title: "Foto Hasil Uji", text: "Laboratorium memproses pengajuan per grup dan menyelesaikannya dengan foto resep hasil uji." },
+  { icon: BarChart3, title: "Laporan Kinerja dan Excel", text: "Rekapitulasi kinerja laboratorium per rentang tanggal yang dapat diunduh dalam format Excel." },
 ];
 
 /** Wordmark nama aplikasi: "Dye" putih/marun, "LIMS" emas. */
@@ -83,7 +83,7 @@ export default async function LoginPage() {
           <div aria-hidden className="mt-4 h-1 w-10 rounded-full bg-accent" />
 
           <h2 className="mt-8 text-3xl font-bold tracking-tight text-ink">Selamat Datang</h2>
-          <p className="mb-8 mt-2 text-sm text-ink-muted">Masuk dengan username dan password yang diberikan Kepala Laboratorium.</p>
+          <p className="mb-8 mt-2 text-sm text-ink-muted">Silakan masuk menggunakan username dan password yang diberikan oleh Kepala Laboratorium.</p>
           <LoginForm />
         </div>
       </section>

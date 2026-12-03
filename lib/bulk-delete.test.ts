@@ -20,6 +20,6 @@ describe("createdAtRange (hapus massal per tanggal pengajuan WIB)", () => {
     expect(createdAtRange("", "2026-11-24").ok).toBe(false);
     expect(createdAtRange("2026-02-30", "2026-03-01").ok).toBe(false);
     expect(createdAtRange("24/11/2026", "2026-11-24").ok).toBe(false);
-    expect(createdAtRange("2026-11-25", "2026-11-24")).toEqual({ ok: false, error: "Tanggal dari tidak boleh setelah tanggal sampai" });
+    expect(createdAtRange("2026-11-25", "2026-11-24")).toEqual({ ok: false, error: "Tanggal awal tidak boleh setelah tanggal akhir" });
   });
 });

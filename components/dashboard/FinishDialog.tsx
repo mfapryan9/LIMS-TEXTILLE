@@ -36,7 +36,7 @@ export function FinishDialog({ row, onSubmit, onClose }: { row: SampleRow; onSub
       setPhoto(blob);
       setPreview(URL.createObjectURL(blob));
     } catch {
-      setError("Foto tidak dapat dibaca. Coba foto lain (JPG/PNG).");
+      setError("Foto tidak dapat dibaca. Silakan gunakan foto lain (JPG/PNG).");
     } finally {
       setBusy(false);
     }
@@ -61,7 +61,7 @@ export function FinishDialog({ row, onSubmit, onClose }: { row: SampleRow; onSub
       <div className="max-h-[75vh] space-y-4 overflow-y-auto p-6">
         {error && <p role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
         <div>
-          <p className="mb-1.5 text-sm font-medium text-ink">Foto hasil uji lab <span className="text-rose-600">*</span></p>
+          <p className="mb-1.5 text-sm font-medium text-ink">Foto hasil uji laboratorium <span className="text-rose-600">*</span></p>
           <div className={`flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl ${preview ? "bg-canvas ring-1 ring-line" : "border-2 border-dashed border-brand-200 bg-brand-50/40"}`}>
             {busy ? (
               <Loader2 className="h-7 w-7 animate-spin text-brand-600" aria-hidden />
@@ -69,7 +69,7 @@ export function FinishDialog({ row, onSubmit, onClose }: { row: SampleRow; onSub
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="Pratinjau foto hasil uji" className="h-full w-full object-contain" />
             ) : (
-              <p className="px-6 text-center text-xs text-ink-soft">Foto lembar hasil uji yang memuat resep yang sudah sesuai.</p>
+              <p className="px-6 text-center text-xs text-ink-soft">Lampirkan foto lembar hasil uji yang memuat resep akhir yang telah sesuai.</p>
             )}
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -85,7 +85,7 @@ export function FinishDialog({ row, onSubmit, onClose }: { row: SampleRow; onSub
         </div>
         <label className="block text-sm">
           <span className="mb-1.5 block font-medium text-ink">Catatan / resep (opsional)</span>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder="mis. Reaktif Red 1,2% + Yellow 0,4%, suhu 60°C" className={inputCls} />
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000} placeholder="Contoh: Reaktif Red 1,2% + Yellow 0,4%, suhu 60°C" className={inputCls} />
         </label>
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onClose} className={ghostBtn}>Batal</button>

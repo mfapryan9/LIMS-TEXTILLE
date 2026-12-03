@@ -93,7 +93,7 @@ export function MachineChip({ name, color }: { name: string; color: number }) {
 export const STATUS_LABEL: Record<SampleStatusKey, string> = {
   MENUNGGU: "Pengajuan masuk",
   DALAM_PROSES: "Sedang diproses",
-  MENUNGGU_APPROVAL: "Menunggu approval",
+  MENUNGGU_APPROVAL: "Menunggu persetujuan",
   DISETUJUI: "Selesai",
   MATCHING_ULANG: "Matching ulang",
 };
@@ -122,7 +122,7 @@ export function StatusBadge({ status }: { status: SampleStatusKey }) {
 /** Badge CR: merah (CR<0), kuning (0≤CR≤1), hijau. Selalu ada teks & ikon, tidak hanya warna. */
 export function CrBadge({ cr, urgency, daysLeft }: Pick<SampleRow, "cr" | "urgency" | "daysLeft">) {
   if (urgency === "NONE" && cr === null) {
-    return <span className={`${chip} bg-slate-100 text-ink-soft`} title="Waktu proses standar belum diatur di master data">p belum diatur</span>;
+    return <span className={`${chip} bg-slate-100 text-ink-soft`} title="Waktu proses standar belum diatur pada master data">p belum diatur</span>;
   }
   const [label, style, Icon] =
     urgency === "LATE"
@@ -137,7 +137,7 @@ export function CrBadge({ cr, urgency, daysLeft }: Pick<SampleRow, "cr" | "urgen
         {label}
       </span>
       <span className="whitespace-nowrap text-[11px] font-medium tabular-nums text-ink-soft">
-        CR <span className="text-ink">{cr === null ? "–" : cr.toFixed(2)}</span> · {daysLeft < 0 ? `lewat ${-daysLeft} hr` : `sisa ${daysLeft} hr`}
+        CR <span className="text-ink">{cr === null ? "–" : cr.toFixed(2)}</span> · {daysLeft < 0 ? `terlambat ${-daysLeft} hari` : `sisa ${daysLeft} hari`}
       </span>
     </span>
   );

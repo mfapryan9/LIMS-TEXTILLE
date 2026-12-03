@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BadgeCheck, CheckCircle2, FlaskConical, Inbox, Search, Target, Timer, type LucideIcon } from "lucide-react";
+import { AlarmClock, BadgeCheck, CheckCircle2, Inbox, Search, Target, Timer, type LucideIcon } from "lucide-react";
 import { fmtDays, MachineChip, machineTone, type SampleRow } from "./badges";
 import { fieldCls, type MachineGroup } from "./header-parts";
 import { fmtDate, fmtStamp, PartyChips, PhotoLink } from "./SampleTable";
 import { ExportButton, fileStamp, rowsSheet } from "./ExportButton";
 
-/** Hasil uji yang sudah di-ACC: jumlah uji, ACC di uji ke berapa, durasi dari masuk lab, CR saat order (sama dengan Excel). */
+/** Hasil uji yang sudah selesai: pemroses, durasi dari masuk laboratorium, ketepatan waktu, CR saat order (sama dengan Excel). */
 export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: MachineGroup[] }) {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("ALL");
@@ -30,22 +30,22 @@ export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: Mach
 
   const n = done.length;
   const avg = (f: (r: SampleRow) => number) => (n ? done.reduce((a, r) => a + f(r), 0) / n : 0);
-  const firstTry = done.filter((r) => r.approvedTrialNo === 1).length;
+  const onTime = done.filter(isOnTime).length;
 
   return (
     <section className="space-y-5" aria-label="Hasil uji selesai">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" label="Sampel selesai (ACC)" value={String(n)} />
-        <Stat icon={Timer} tone="bg-sky-50 text-sky-600" label="Rata-rata durasi di lab" value={`${avg((r) => r.labDays).toFixed(1)} hari`} />
-        <Stat icon={FlaskConical} tone="bg-violet-50 text-violet-600" label="Rata-rata jumlah uji" value={`${avg((r) => r.approvedTrialNo ?? 0).toFixed(1)}×`} />
-        <Stat icon={Target} tone="bg-brand-50 text-brand-700" label="ACC di uji pertama" value={n ? `${Math.round((firstTry / n) * 100)}%` : "–"} />
+        <Stat icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" label="Sampel selesai" value={String(n)} />
+        <Stat icon={Timer} tone="bg-sky-50 text-sky-600" label="Rata-rata durasi di laboratorium" value={`${avg((r) => r.labDays).toFixed(1)} hari`} />
+        <Stat icon={Target} tone="bg-brand-50 text-brand-700" label="Selesai tepat waktu" value={n ? `${Math.round((onTime / n) * 100)}%` : "–"} />
+        <Stat icon={AlarmClock} tone="bg-amber-50 text-amber-600" label="Selesai melewati due date" value={String(n - onTime)} />
       </div>
 
       <GroupSummary groups={groups} done={allDone} value={group} onChange={setGroup} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-ink">
-          Riwayat ACC {group !== "ALL" && <span className="text-ink-muted">· {groups.find((g) => g.id === group)?.name}</span>}
+          Riwayat hasil uji {group !== "ALL" && <span className="text-ink-muted">· {groups.find((g) => g.id === group)?.name}</span>}
           <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ink-muted ring-1 ring-line">{visible.length}</span>
         </h2>
         <span className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -65,7 +65,7 @@ export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: Mach
       ) : (
         <div className="scrollbar-thin overflow-x-auto rounded-2xl bg-white shadow-card ring-1 ring-line">
           <table className="w-full min-w-[70rem] text-sm">
-            <caption className="sr-only">Hasil uji yang sudah di-ACC, terbaru di atas</caption>
+            <caption className="sr-only">Hasil uji yang telah selesai, terbaru di atas</caption>
             <thead className="border-b border-line bg-surface/60 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
               <tr>
                 <th scope="col" className="px-4 py-3">SPK / Order</th>
@@ -73,7 +73,6 @@ export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: Mach
                 <th scope="col" className="px-4 py-3">Mesin · Proses</th>
                 <th scope="col" className="whitespace-nowrap px-4 py-3">Diajukan → selesai</th>
                 <th scope="col" className="px-4 py-3 text-right">Durasi</th>
-                <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">Jumlah uji</th>
                 <th scope="col" className="px-4 py-3">Hasil</th>
                 <th scope="col" className="whitespace-nowrap px-4 py-3 text-right" title="CR saat order masuk: (due date − tgl order) ÷ p, sama dengan perhitungan Excel">CR awal</th>
               </tr>
@@ -95,10 +94,9 @@ export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: Mach
                   </td>
                   <td className="whitespace-nowrap px-4 py-4">
                     <p className="font-medium text-ink">{fmtStamp(r.createdAt)}</p>
-                    <p className="text-xs text-ink-soft">ACC {r.approvedAt ? fmtDate(r.approvedAt) : "–"}</p>
+                    <p className="text-xs text-ink-soft">Selesai {r.completedAt ? fmtStamp(r.completedAt) : r.approvedAt ? fmtDate(r.approvedAt) : "–"}</p>
                   </td>
                   <td className="whitespace-nowrap px-4 py-4 text-right font-medium tabular-nums">{fmtDays(r.labDays)}</td>
-                  <td className="px-4 py-4 text-right font-medium tabular-nums">{r.trialNo}×</td>
                   <td className="px-4 py-4">
                     {r.processorName ? (
                       <>
@@ -112,12 +110,9 @@ export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: Mach
                     ) : (
                       <>
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                          <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> ACC uji ke-{r.approvedTrialNo ?? "–"}
+                          <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Selesai
                         </span>
-                        <p className="mt-1.5 text-xs text-ink-soft">
-                          {r.rejectedCount > 0 ? `${r.rejectedCount}× rework sebelumnya` : "Langsung ACC"}
-                          {r.approverName && ` · oleh ${r.approverName}`}
-                        </p>
+                        <p className="mt-1.5 text-xs text-ink-soft">Data riwayat sebelum DyeLIMS</p>
                         {r.approvedNotes && <p className="mt-0.5 text-xs text-ink-muted">Catatan: {r.approvedNotes}</p>}
                       </>
                     )}
@@ -133,12 +128,20 @@ export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: Mach
   );
 }
 
-/** Kartu per kelompok mesin (sheet): p dari Excel vs rata-rata durasi aktual di lab. Klik untuk menyaring riwayat. */
+/** Selesai paling lambat pada due date (tanggal WIB). */
+function isOnTime(r: SampleRow) {
+  const fin = r.completedAt ? jakartaDay(r.completedAt) : r.approvedAt;
+  return !!fin && fin <= r.dueDate;
+}
+
+const jakartaDay = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+
+/** Kartu per kelompok mesin (sheet): p dari Excel vs rata-rata durasi aktual di laboratorium. Klik untuk menyaring riwayat. */
 function GroupSummary({ groups, done, value, onChange }: { groups: MachineGroup[]; done: SampleRow[]; value: string; onChange: (id: string) => void }) {
   const stats = groups.map((g) => {
     const list = done.filter((r) => r.machineId === g.id);
     const mean = (f: (r: SampleRow) => number) => (list.length ? list.reduce((a, r) => a + f(r), 0) / list.length : null);
-    return { g, n: list.length, days: mean((r) => r.labDays), trials: mean((r) => r.approvedTrialNo ?? 0) };
+    return { g, n: list.length, days: mean((r) => r.labDays), onTime: list.filter(isOnTime).length };
   });
   const scale = Math.max(1, ...stats.flatMap((s) => [s.days ?? 0, s.g.p ?? 0]));
 
@@ -152,7 +155,7 @@ function GroupSummary({ groups, done, value, onChange }: { groups: MachineGroup[
         </button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {stats.map(({ g, n, days, trials }) => {
+        {stats.map(({ g, n, days, onTime }) => {
           const sel = value === g.id;
           const tone = machineTone(g.color);
           return (
@@ -166,9 +169,9 @@ function GroupSummary({ groups, done, value, onChange }: { groups: MachineGroup[
               <p className="mt-0.5 line-clamp-1 text-xs text-ink-soft">{g.processes.length} proses lab</p>
               <dl className="mt-4 space-y-2.5 text-xs">
                 <Bar label="p (Excel)" value={g.p} scale={scale} tone="bg-brand-400" />
-                <Bar label="Rata-rata di lab" value={days} scale={scale} tone={days !== null && g.p !== null && days > g.p ? "bg-amber-400" : "bg-emerald-400"} />
+                <Bar label="Rata-rata di laboratorium" value={days} scale={scale} tone={days !== null && g.p !== null && days > g.p ? "bg-amber-400" : "bg-emerald-400"} />
               </dl>
-              <p className="mt-3 text-xs text-ink-muted">Rata-rata {trials === null ? "–" : `${trials.toFixed(1)}×`} uji sampai ACC</p>
+              <p className="mt-3 text-xs text-ink-muted">{n ? `${onTime} dari ${n} selesai tepat waktu` : "Belum ada pengajuan yang selesai"}</p>
             </button>
           );
         })}

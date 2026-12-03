@@ -20,7 +20,7 @@ export type DateRange = { ok: true; gte: Date; lt: Date } | { ok: false; error: 
 export function createdAtRange(from: string, to: string): DateRange {
   const start = wibMidnight(String(from ?? ""));
   const end = wibMidnight(String(to ?? ""));
-  if (start === null || end === null) return { ok: false, error: "Isi tanggal dari dan sampai dengan benar" };
-  if (start > end) return { ok: false, error: "Tanggal dari tidak boleh setelah tanggal sampai" };
+  if (start === null || end === null) return { ok: false, error: "Isi tanggal awal dan tanggal akhir dengan benar" };
+  if (start > end) return { ok: false, error: "Tanggal awal tidak boleh setelah tanggal akhir" };
   return { ok: true, gte: new Date(start), lt: new Date(end + 24 * HOUR) };
 }

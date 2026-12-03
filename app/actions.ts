@@ -200,7 +200,7 @@ async function resolveMaster(tx: Tx, userId: string, d: SampleInput): Promise<{ 
   // ── Pasangan proses ↔ kelompok mesin (p untuk CR). Satu proses hanya milik satu kelompok mesin.
   const times = await tx.masterProcessTime.findMany({ where: { processTypeId }, include: { machine: true, processType: true } });
   const other = times.find((t) => t.machineId !== machineId);
-  if (other) throw new FormError(`Proses ${other.processType.name} sudah terdaftar di kelompok ${other.machine.name}. Pilih kelompok itu atau beri nama proses lain.`);
+  if (other) throw new FormError(`Proses ${other.processType.name} sudah terdaftar di kelompok ${other.machine.name}. Pilih kelompok tersebut atau gunakan nama proses lain.`);
   if (!times.length) {
     if (!p) throw new FormError("p kelompok mesin belum ada, isi p untuk kelompok ini");
     await tx.masterProcessTime.create({ data: { processTypeId, machineId, standardDays: p } });
@@ -220,7 +220,7 @@ function writeError(e: unknown): SampleFormResult {
     if (e.code === "P2003") return { ok: false, error: "Proses atau mesin tidak ditemukan di master data" };
   }
   console.error(e);
-  return { ok: false, error: "Gagal menyimpan data, coba lagi" };
+  return { ok: false, error: "Data gagal disimpan. Silakan coba kembali." };
 }
 
 export async function createSample(input: SampleInput): Promise<SampleFormResult> {
@@ -230,7 +230,7 @@ export async function createSample(input: SampleInput): Promise<SampleFormResult
   const v = validateSampleInput({ ...input, orderType: "PRODUKSI", receivedDate: todayJakarta(), orderDate: input.orderDate || todayJakarta() });
   if ("error" in v) return { ok: false, error: v.error };
 
-  if (v.data.isUrgent && !user.canMarkUrgent) return { ok: false, error: "Anda tidak berhak menandai urgent" };
+  if (v.data.isUrgent && !user.canMarkUrgent) return { ok: false, error: "Anda tidak memiliki hak untuk menandai pengajuan sebagai urgent" };
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -288,8 +288,8 @@ export async function requestEdit(sampleId: string, input: SampleInput): Promise
   const before = await prisma.sample.findUnique({ where: { id: sampleId }, include: { machine: true, processType: true, changeRequests: { where: { status: "PENDING" } } } });
   if (!before) return { ok: false, error: "Pengajuan tidak ditemukan" };
   if (!EDITABLE.includes(before.status)) return { ok: false, error: "Pengajuan yang sudah selesai tidak dapat diubah" };
-  if (before.changeRequests.length) return { ok: false, error: "Masih ada permintaan yang menunggu validasi lab untuk pengajuan ini" };
-  if (before.isUrgent !== v.data.isUrgent && !user.canMarkUrgent) return { ok: false, error: "Anda tidak berhak mengubah status urgent" };
+  if (before.changeRequests.length) return { ok: false, error: "Pengajuan ini masih memiliki permintaan yang menunggu validasi laboratorium" };
+  if (before.isUrgent !== v.data.isUrgent && !user.canMarkUrgent) return { ok: false, error: "Anda tidak memiliki hak untuk mengubah status urgent" };
   const diff = await buildDiff(before, v.data);
   if (!diff.length) return { ok: false, error: "Tidak ada data yang diubah" };
 
@@ -315,7 +315,7 @@ export async function requestDelete(sampleId: string, reason: string): Promise<A
   const s = await prisma.sample.findUnique({ where: { id: sampleId }, include: { changeRequests: { where: { status: "PENDING" } } } });
   if (!s) return { ok: false, error: "Pengajuan tidak ditemukan" };
   if (!EDITABLE.includes(s.status)) return { ok: false, error: "Pengajuan yang sudah selesai tidak dapat dihapus" };
-  if (s.changeRequests.length) return { ok: false, error: "Masih ada permintaan yang menunggu validasi lab untuk pengajuan ini" };
+  if (s.changeRequests.length) return { ok: false, error: "Pengajuan ini masih memiliki permintaan yang menunggu validasi laboratorium" };
   await prisma.$transaction(async (tx) => {
     const c = await tx.changeRequest.create({ data: { sampleId, type: "DELETE", label: labelOf(s), reason: why, requestedById: user.id, requesterName: s.requesterName } });
     await audit(tx, user.id, sampleId, "CHANGE_REQUESTED", "ChangeRequest", c.id, undefined, { type: "DELETE", reason: why });
@@ -379,7 +379,7 @@ export async function deleteSamplesByDate(from: string, to: string, reason: stri
   if (!r.ok) return r;
   const res = await prisma.$transaction(async (tx): Promise<BulkResult> => {
     const list = await tx.sample.findMany({ where: { createdAt: { gte: r.gte, lt: r.lt } } });
-    if (list.length !== expected) return { ok: false, error: "Jumlah data berubah sejak dicek. Cek jumlah data lagi sebelum menghapus." };
+    if (list.length !== expected) return { ok: false, error: "Jumlah data telah berubah sejak diperiksa. Periksa kembali jumlah data sebelum menghapus." };
     if (!list.length) return { ok: true, deleted: 0 };
     const ids = list.map((s) => s.id);
     await tx.changeRequest.deleteMany({ where: { sampleId: { in: ids }, status: "PENDING" } });
@@ -447,7 +447,7 @@ export async function decideChange(changeId: string, approve: boolean, note: str
     return res;
   } catch (e) {
     const r = writeError(e);
-    return r.ok ? { ok: false, error: "Gagal menyimpan data, coba lagi" } : r;
+    return r.ok ? { ok: false, error: "Data gagal disimpan. Silakan coba kembali." } : r;
   }
 }
 
@@ -467,7 +467,7 @@ export async function moveUrgent(sampleId: string, direction: "up" | "down" | "t
     ]);
     const ids = sortByPriority(withCR(list, buildStandardTimeMap(times))).map((s) => s.id);
     const i = ids.indexOf(sampleId);
-    if (i < 0) return { ok: false, error: "Pengajuan ini bukan urgent aktif" };
+    if (i < 0) return { ok: false, error: "Pengajuan ini tidak berstatus urgent aktif" };
     const j = direction === "top" ? 0 : direction === "up" ? i - 1 : i + 1;
     if (j < 0 || j >= ids.length || j === i) return { ok: true };
     ids.splice(j, 0, ids.splice(i, 1)[0]);

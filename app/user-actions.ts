@@ -53,9 +53,9 @@ export async function createUser(input: NewUserInput): Promise<UserFormResult> {
     });
     await audit(me.id, "USER_CREATED", u.id, undefined, { username: u.username, name: u.name, roleId: u.roleId });
   } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { ok: false, error: `Username ${v.data.username} sudah dipakai` };
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { ok: false, error: `Username ${v.data.username} sudah digunakan` };
     console.error(e);
-    return { ok: false, error: "Gagal menyimpan akun, coba lagi" };
+    return { ok: false, error: "Akun gagal disimpan. Silakan coba kembali." };
   }
   revalidatePath("/");
   return { ok: true };
@@ -75,11 +75,11 @@ export async function updateUser(userId: string, input: UpdateUserInput): Promis
   // Cegah terkunci: tidak bisa menonaktifkan / mengganti peran akun sendiri,
   // dan harus selalu ada minimal satu akun aktif yang bisa mengelola pengguna.
   if (userId === me.id && (!v.data.isActive || v.data.roleId !== before.roleId))
-    return { ok: false, error: "Anda tidak bisa mengubah peran atau menonaktifkan akun sendiri" };
+    return { ok: false, error: "Anda tidak dapat mengubah peran atau menonaktifkan akun Anda sendiri" };
   const losesManager = before.isActive && before.role.canManageUsers && (!v.data.isActive || !role.canManageUsers);
   if (losesManager) {
     const managers = await prisma.user.count({ where: { isActive: true, role: { canManageUsers: true } } });
-    if (managers <= 1) return { ok: false, error: "Harus ada minimal satu akun aktif yang bisa mengelola pengguna" };
+    if (managers <= 1) return { ok: false, error: "Minimal harus ada satu akun aktif yang dapat mengelola pengguna" };
   }
 
   await prisma.user.update({ where: { id: userId }, data: v.data });
@@ -95,7 +95,7 @@ export async function resetUserPassword(userId: string, newPassword: string): Pr
   assertCan(me, "manageUsers");
   const err = checkPassword(newPassword);
   if (err) return { ok: false, error: err };
-  if (userId === me.id) return { ok: false, error: "Untuk akun sendiri gunakan menu Ganti Password" };
+  if (userId === me.id) return { ok: false, error: "Untuk akun Anda sendiri, gunakan menu Ganti password" };
   if (!(await prisma.user.findUnique({ where: { id: userId } }))) return { ok: false, error: "Akun tidak ditemukan" };
 
   await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hash(newPassword), passwordChangedAt: new Date() } });

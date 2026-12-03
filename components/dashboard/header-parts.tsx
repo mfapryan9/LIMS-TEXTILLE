@@ -15,7 +15,7 @@ const NOTIF_GROUPS: { type: NotifType; label: string; dot: string }[] = [
   { type: "INCOMING", label: "Pengajuan masuk", dot: "bg-brand-500" },
   { type: "CHANGE", label: "Validasi edit / hapus dari PPIC", dot: "bg-amber-500" },
   { type: "DONE", label: "Pengajuan selesai", dot: "bg-emerald-500" },
-  { type: "CHANGE_RESULT", label: "Hasil validasi lab", dot: "bg-sky-500" },
+  { type: "CHANGE_RESULT", label: "Hasil validasi laboratorium", dot: "bg-sky-500" },
 ];
 
 export function NotificationBell({
@@ -229,7 +229,7 @@ export function FilterBar({ value, onChange }: { value: Filters; onChange: (f: F
       </select>
       {/* Kelompok mesin dipilih lewat tab sheet di atas; reset tetap mengembalikan ke "Semua kelompok" */}
       <button type="button" onClick={() => onChange(DEFAULT_FILTERS)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">
-        <RotateCcw className="h-4 w-4" aria-hidden /> Reset filter
+        <RotateCcw className="h-4 w-4" aria-hidden /> Atur ulang filter
       </button>
     </div>
   );

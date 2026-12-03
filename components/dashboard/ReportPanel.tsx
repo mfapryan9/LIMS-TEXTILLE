@@ -41,7 +41,7 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
     const r = report;
     const statSheet = (name: string, title: string, list: GroupStat[], col: string): SheetSpec => ({
       name, title,
-      columns: [{ header: col, width: 30 }, { header: "Pengajuan" }, { header: "Selesai" }, { header: "Tepat waktu" }, { header: "% tepat waktu" }, { header: "Rata-rata waktu proses", width: 22 }, { header: "Rata-rata pengajuan → selesai (hari)", width: 22 }],
+      columns: [{ header: col, width: 30 }, { header: "Pengajuan" }, { header: "Selesai" }, { header: "Tepat waktu" }, { header: "Persentase tepat waktu" }, { header: "Rata-rata waktu proses", width: 22 }, { header: "Rata-rata dari pengajuan hingga selesai (hari)", width: 22 }],
       rows: list.map((g) => [g.name, g.total, g.done, g.onTime, pct(g.onTime, g.done), fmtHours(g.avgProcessHours), g.avgLabDays === null ? null : +g.avgLabDays.toFixed(1)]),
     });
     return {
@@ -49,7 +49,7 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
       sheets: [
         {
           name: "Ringkasan",
-          title: `Laporan kinerja lab DyeLIMS · periode pengajuan ${rangeLabel}`,
+          title: `Laporan kinerja laboratorium DyeLIMS · periode pengajuan ${rangeLabel}`,
           columns: [{ header: "Indikator", width: 40 }, { header: "Nilai", width: 22 }],
           rows: [
             ["Total pengajuan", r.total],
@@ -59,11 +59,11 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
             ["Selesai", r.done],
             ["Selesai tepat waktu (≤ due date)", r.onTime],
             ["Selesai terlambat", r.late],
-            ["% tepat waktu", pct(r.onTime, r.done)],
-            ["Belum selesai & lewat due date", r.overdueOpen],
+            ["Persentase tepat waktu", pct(r.onTime, r.done)],
+            ["Belum selesai dan melewati due date", r.overdueOpen],
             ["Rata-rata menunggu sebelum diproses", fmtHours(r.avgWaitHours)],
             ["Rata-rata waktu proses", fmtHours(r.avgProcessHours)],
-            ["Rata-rata pengajuan → selesai", days(r.avgLabDays)],
+            ["Rata-rata dari pengajuan hingga selesai", days(r.avgLabDays)],
             ["Dicetak", fmtStamp(new Date().toISOString())],
           ],
         },
@@ -101,7 +101,7 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
         <span className="ml-auto"><ExportButton label="Unduh laporan Excel" build={exportBuild} /></span>
         <p className="basis-full text-xs text-ink-soft">
           Berdasarkan tanggal pengajuan (WIB): <span className="font-semibold text-ink">{rangeLabel}</span>
-          {invalid && <span role="alert" className="ml-2 font-semibold text-rose-600">Tanggal awal setelah tanggal akhir</span>}
+          {invalid && <span role="alert" className="ml-2 font-semibold text-rose-600">Tanggal awal tidak boleh setelah tanggal akhir</span>}
         </p>
       </div>
 
@@ -109,10 +109,10 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
         <Kpi icon={Layers} tone="bg-brand-50 text-brand-700" label="Total pengajuan" value={String(report.total)} sub={`${report.urgent} urgent`} />
         <Kpi icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" label="Selesai" value={String(report.done)} sub={`${pct(report.done, report.total)} dari pengajuan`} />
         <Kpi icon={Target} tone="bg-emerald-50 text-emerald-700" label="Tepat waktu" value={pct(report.onTime, report.done)} sub={`${report.onTime} tepat · ${report.late} terlambat`} />
-        <Kpi icon={AlarmClock} tone="bg-rose-50 text-rose-600" label="Lewat due date (belum selesai)" value={String(report.overdueOpen)} sub={`${report.waiting} menunggu · ${report.inProcess} diproses`} />
+        <Kpi icon={AlarmClock} tone="bg-rose-50 text-rose-600" label="Melewati due date (belum selesai)" value={String(report.overdueOpen)} sub={`${report.waiting} menunggu · ${report.inProcess} diproses`} />
         <Kpi icon={Hourglass} tone="bg-slate-100 text-slate-600" label="Rata-rata menunggu diproses" value={fmtHours(report.avgWaitHours)} sub="pengajuan → mulai proses" />
         <Kpi icon={FlaskConical} tone="bg-sky-50 text-sky-600" label="Rata-rata waktu proses" value={fmtHours(report.avgProcessHours)} sub="mulai proses → selesai" />
-        <Kpi icon={Clock3} tone="bg-violet-50 text-violet-600" label="Rata-rata sampai selesai" value={days(report.avgLabDays)} sub="pengajuan → selesai" />
+        <Kpi icon={Clock3} tone="bg-violet-50 text-violet-600" label="Rata-rata hingga selesai" value={days(report.avgLabDays)} sub="pengajuan → selesai" />
         <Kpi icon={Zap} tone="bg-fuchsia-50 text-fuchsia-600" label="Pengajuan urgent" value={String(report.urgent)} sub={pct(report.urgent, report.total) + " dari pengajuan"} />
       </div>
 
@@ -124,7 +124,7 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
       <div className="rounded-2xl bg-white shadow-card ring-1 ring-line">
         <h2 className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">Order terlama yang belum selesai</h2>
         {oldest.length === 0 ? (
-          <p className="flex items-center gap-2 px-4 py-6 text-sm text-ink-soft"><Inbox className="h-4 w-4" aria-hidden /> Semua pengajuan pada periode ini sudah selesai.</p>
+          <p className="flex items-center gap-2 px-4 py-6 text-sm text-ink-soft"><Inbox className="h-4 w-4" aria-hidden /> Seluruh pengajuan pada periode ini telah selesai.</p>
         ) : (
           <ul className="divide-y divide-line">
             {oldest.map((r) => (
@@ -162,7 +162,7 @@ function StatTable({ title, col, list, empty, renderName }: { title: string; col
                 <th scope="col" className="px-3 py-2.5 text-right">Selesai</th>
                 <th scope="col" className="px-3 py-2.5 text-right">Tepat waktu</th>
                 <th scope="col" className="px-3 py-2.5 text-right">Rata-rata proses</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Sampai selesai</th>
+                <th scope="col" className="px-4 py-2.5 text-right">Hingga selesai</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

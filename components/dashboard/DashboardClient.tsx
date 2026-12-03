@@ -21,10 +21,10 @@ import { BulkDeleteDialog, type BulkDeleteActions } from "./BulkDeleteDialog";
 import { fmtDate, SampleTable, type SampleActions } from "./SampleTable";
 
 const VIEW_COPY: Record<ViewMode, { title: string; hint: string }> = {
-  OPERATOR: { title: "Pengajuan masuk lab", hint: "Pengajuan dari PPIC. Klik Proses dan pilih grup pemroses, lalu Selesai dengan melampirkan foto hasil uji. Urgent paling atas (urutannya bisa digeser), lalu Critical Ratio terkecil." },
-  APPROVER: { title: "Monitoring pengajuan lab", hint: "Pantau seluruh pengajuan lab." },
-  PLANNER: { title: "Pengajuan ke lab", hint: "Ajukan sampel ke lab (pilih urgent bila mendesak), pantau prosesnya, dan lihat foto hasil uji saat pengajuan selesai. Edit atau hapus pengajuan berlaku setelah divalidasi bagian lab." },
-  MONITOR: { title: "Monitoring pengajuan lab", hint: "Pantau seluruh pengajuan lab beserta pemroses dan hasil ujinya. Kepala dapat membatalkan urgent bila diperlukan." },
+  OPERATOR: { title: "Pengajuan masuk laboratorium", hint: "Daftar pengajuan dari PPIC. Tekan Proses dan pilih grup pemroses, lalu selesaikan dengan melampirkan foto hasil uji. Pengajuan urgent berada paling atas sesuai urutan yang diatur PPIC, diikuti Critical Ratio terkecil." },
+  APPROVER: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium." },
+  PLANNER: { title: "Pengajuan ke laboratorium", hint: "Ajukan sampel ke laboratorium (tandai urgent apabila mendesak), pantau prosesnya, dan lihat foto hasil uji setelah pengajuan selesai. Perubahan atau penghapusan pengajuan berlaku setelah divalidasi oleh bagian laboratorium." },
+  MONITOR: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium beserta pemroses dan hasil ujinya. Kepala bagian dapat membatalkan status urgent apabila diperlukan." },
 };
 
 type Option = { id: string; name: string };
@@ -123,7 +123,7 @@ export function DashboardClient(props: {
   const activeCount = rows.length - doneCount;
   const urgentCount = rows.filter((r) => r.isUrgent && r.status !== "DISETUJUI").length;
   const nav = [
-    { key: "queue" as const, label: "Pengajuan lab", icon: ListChecks, count: activeCount as number | null },
+    { key: "queue" as const, label: "Pengajuan laboratorium", icon: ListChecks, count: activeCount as number | null },
     ...(showResults ? [{ key: "results" as const, label: "Hasil uji selesai", icon: BadgeCheck, count: doneCount as number | null }] : []),
     ...(showReport ? [{ key: "report" as const, label: "Laporan kinerja", icon: BarChart3, count: null as number | null }] : []),
     ...(showUsers ? [{ key: "users" as const, label: "Kelola pengguna", icon: Users, count: userAdmin!.users.filter((u) => u.isActive).length as number | null }] : []),
@@ -166,7 +166,7 @@ export function DashboardClient(props: {
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20"><Zap className="h-5 w-5 fill-white" aria-hidden /></span>
             <span className="leading-tight">
               <span className="block text-sm font-bold">{urgentCount} pengajuan urgent</span>
-              <span className="block text-xs text-white/80">Lihat & kerjakan lebih dulu</span>
+              <span className="block text-xs text-white/80">Lihat dan prioritaskan pengerjaannya</span>
             </span>
           </button>
         )}
@@ -252,11 +252,11 @@ export function DashboardClient(props: {
           <div aria-hidden className="mt-2 h-1 w-12 rounded-full bg-accent" />
           <p className="mt-1 max-w-3xl text-sm text-ink-muted">
             {tab === "results"
-              ? "Pengajuan yang sudah selesai: siapa yang memproses, durasi sejak masuk lab, dan foto hasil uji (resep)."
+              ? "Daftar pengajuan yang telah selesai beserta pemroses, durasi sejak masuk laboratorium, dan foto hasil uji (resep)."
               : tab === "report"
-                ? "Rekap kinerja lab untuk rentang tanggal pengajuan yang dipilih: jumlah pengajuan, ketepatan waktu, lama menunggu & lama proses, per grup pemroses dan kelompok mesin."
+                ? "Rekapitulasi kinerja laboratorium pada rentang tanggal pengajuan yang dipilih, meliputi jumlah pengajuan, ketepatan waktu, lama menunggu, dan lama proses per grup pemroses serta kelompok mesin."
               : tab === "users"
-                ? "Tambah akun baru, ubah nama atau peran, reset password yang lupa, dan nonaktifkan akun yang tidak dipakai lagi."
+                ? "Tambahkan akun baru, ubah nama atau peran, atur ulang password yang terlupa, dan nonaktifkan akun yang tidak lagi digunakan."
                 : copy.hint}
           </p>
           {tab === "queue" && (
@@ -304,7 +304,7 @@ export function DashboardClient(props: {
                       <Trash2 className="h-4 w-4" aria-hidden /> Hapus data
                     </button>
                   )}
-                  <ExportButton build={() => ({ filename: `DyeLIMS-pengajuan-${fileStamp()}`, sheets: [rowsSheet("Pengajuan", visible, `Daftar pengajuan lab DyeLIMS · diunduh ${fmtDate(todayJakarta())}`)] })} />
+                  <ExportButton build={() => ({ filename: `DyeLIMS-pengajuan-${fileStamp()}`, sheets: [rowsSheet("Pengajuan", visible, `Daftar pengajuan laboratorium DyeLIMS · diunduh ${fmtDate(todayJakarta())}`)] })} />
                 </span>
               </div>
             </div>

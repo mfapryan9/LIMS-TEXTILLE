@@ -85,7 +85,7 @@ export function validateSampleInput(raw: SampleInput): { error: string } | { dat
     if (typeof v === "string" && v.length > 200 && k !== "problemDescription") return { error: "Isian terlalu panjang" };
   }
   if (data.newMachine.length > 60 || data.newProcess.length > 60) return { error: "Nama proses / kelompok mesin maksimal 60 karakter" };
-  if (data.problemDescription.length > 1000) return { error: "Deskripsi problem terlalu panjang" };
+  if (data.problemDescription.length > 1000) return { error: "Deskripsi order terlalu panjang" };
   if (data.orderDate && !isDate(data.orderDate)) return { error: "Tanggal order tidak valid" };
   if (!isDate(data.receivedDate)) return { error: "Tanggal terima tidak valid" };
   if (!isDate(data.dueDate)) return { error: "Due date tidak valid" };

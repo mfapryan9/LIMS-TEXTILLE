@@ -38,22 +38,22 @@ export interface UserAdmin {
 
 /** Ringkasan hak akses peran, sesuai aturan di lib/roles.ts. */
 export function roleAccess(r: RoleOption): { label: string; tone: string; text: string } {
-  const report = REPORT_ROLES.includes(r.code) ? ", melihat laporan kinerja" : ", tanpa laporan kinerja";
+  const report = REPORT_ROLES.includes(r.code) ? ", serta melihat laporan kinerja" : ", tanpa akses laporan kinerja";
   if (r.viewMode === "OPERATOR")
-    return { label: "Operasional lab", tone: "bg-sky-50 text-sky-800 ring-sky-200", text: `Memproses pengajuan, foto hasil uji, validasi edit/hapus${report}` };
+    return { label: "Operasional laboratorium", tone: "bg-sky-50 text-sky-800 ring-sky-200", text: `Memproses pengajuan, melampirkan foto hasil uji, dan memvalidasi edit/hapus${report}` };
   if (r.canEditSample)
-    return { label: "Operasional PPIC", tone: "bg-amber-50 text-amber-800 ring-amber-200", text: `Mengajukan sampel ke lab (termasuk urgent), mengatur urutan urgent, minta edit/hapus${report}` };
+    return { label: "Operasional PPIC", tone: "bg-amber-50 text-amber-800 ring-amber-200", text: `Mengajukan sampel ke laboratorium (termasuk urgent), mengatur urutan urgent, dan mengajukan edit/hapus${report}` };
   if (r.canInterveneUrgent)
     return {
-      label: r.canManageUsers ? "Kepala + kelola pengguna" : "Kepala (monitoring)",
+      label: r.canManageUsers ? "Kepala dan pengelola pengguna" : "Kepala (pemantauan)",
       tone: "bg-emerald-50 text-emerald-800 ring-emerald-200",
       text: r.canManageUsers
-        ? "Monitoring, laporan kinerja, membatalkan urgent, dan kelola akun pengguna"
+        ? "Pemantauan, laporan kinerja, pembatalan urgent, dan pengelolaan akun pengguna"
         : SAMPLE_DELETE_ROLES.includes(r.code)
-          ? "Monitoring, laporan kinerja, membatalkan urgent, mengatur urutan urgent, dan menghapus data pengajuan"
-          : "Monitoring, laporan kinerja, dan membatalkan urgent",
+          ? "Pemantauan, laporan kinerja, pembatalan urgent, pengaturan urutan urgent, dan penghapusan data pengajuan"
+          : "Pemantauan, laporan kinerja, dan pembatalan urgent",
     };
-  return { label: "Monitor", tone: "bg-stone-100 text-stone-700 ring-stone-300", text: "Hanya pantau pengajuan & hasil uji" };
+  return { label: "Pemantau", tone: "bg-stone-100 text-stone-700 ring-stone-300", text: "Hanya memantau pengajuan dan hasil uji" };
 }
 export function UsersPanel({ admin, meId }: { admin: UserAdmin; meId: string }) {
   const { users, roles } = admin;
@@ -184,7 +184,7 @@ function UserDialog({ roles, user, isMe = false, onSubmit, onClose }: {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!edit && pw !== pw2) return setError("Konfirmasi password tidak sama");
+    if (!edit && pw !== pw2) return setError("Konfirmasi password tidak sesuai");
     start(async () => {
       const res = await onSubmit(edit ? { name, roleId, isActive } : { username, name, roleId, password: pw });
       if (!res.ok) return setError(res.error);
@@ -193,20 +193,20 @@ function UserDialog({ roles, user, isMe = false, onSubmit, onClose }: {
   };
 
   return (
-    <Modal title={edit ? `Edit ${user.name}` : "Tambah Pengguna"} subtitle={edit ? `Username ${user.username}` : "Akun baru langsung bisa dipakai login"}
+    <Modal title={edit ? `Edit ${user.name}` : "Tambah Pengguna"} subtitle={edit ? `Username ${user.username}` : "Akun baru dapat langsung digunakan untuk login"}
       icon={edit ? <Pencil className="h-5 w-5" aria-hidden /> : <UserPlus className="h-5 w-5" aria-hidden />} onClose={onClose}>
       <form onSubmit={submit} className="max-h-[75vh] space-y-4 overflow-y-auto p-6">
         {error && <p role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
         {!edit && (
           <label className="block text-sm">
             <span className="mb-1.5 block font-medium text-ink">Username</span>
-            <input value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))} autoFocus autoComplete="off" placeholder="mis. admin.lab2" className={`${inputCls} font-mono`} />
-            <span className="mt-1 block text-xs text-ink-soft">Huruf kecil, angka, titik, garis bawah, atau strip. Tidak bisa diubah setelah dibuat.</span>
+            <input value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))} autoFocus autoComplete="off" placeholder="Contoh: admin.lab2" className={`${inputCls} font-mono`} />
+            <span className="mt-1 block text-xs text-ink-soft">Huruf kecil, angka, titik, garis bawah, atau tanda hubung. Tidak dapat diubah setelah akun dibuat.</span>
           </label>
         )}
         <label className="block text-sm">
           <span className="mb-1.5 block font-medium text-ink">Nama lengkap / jabatan</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={edit} placeholder="mis. Budi Santoso" className={inputCls} />
+          <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={edit} placeholder="Contoh: Budi Santoso" className={inputCls} />
         </label>
         <label className="block text-sm">
           <span className="mb-1.5 block font-medium text-ink">Peran</span>
@@ -215,26 +215,26 @@ function UserDialog({ roles, user, isMe = false, onSubmit, onClose }: {
             {(["PLANNER", "OPERATOR", "MONITOR", "APPROVER"] as const).map((vm) => {
               const list = roles.filter((r) => r.viewMode === vm);
               if (!list.length) return null;
-              const label = { OPERATOR: "Operasional lab", APPROVER: "Approver", MONITOR: "Kepala / monitoring", PLANNER: "Operasional PPIC" }[vm];
+              const label = { OPERATOR: "Operasional laboratorium", APPROVER: "Approver", MONITOR: "Kepala / monitoring", PLANNER: "Operasional PPIC" }[vm];
               return <optgroup key={vm} label={label}>{list.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</optgroup>;
             })}
           </select>
           {role && <span className="mt-1 block text-xs text-ink-soft">Hak akses: {roleAccess(role).text}.</span>}
-          {isMe && <span className="mt-1 block text-xs text-amber-700">Peran akun sendiri tidak bisa diubah.</span>}
+          {isMe && <span className="mt-1 block text-xs text-amber-700">Peran akun Anda sendiri tidak dapat diubah.</span>}
         </label>
         {edit ? (
           <label className={`flex items-center gap-3 rounded-xl p-3 ring-1 ring-line ${isMe ? "opacity-60" : "cursor-pointer hover:bg-canvas"}`}>
             <input type="checkbox" checked={isActive} disabled={isMe} onChange={(e) => setIsActive(e.target.checked)} className="h-4 w-4 accent-brand-600" />
             <span className="text-sm">
               <span className="block font-semibold text-ink">Akun aktif</span>
-              <span className="block text-xs text-ink-muted">Akun nonaktif tidak bisa login; riwayat uji & ACC-nya tetap tersimpan.</span>
+              <span className="block text-xs text-ink-muted">Akun nonaktif tidak dapat login, tetapi riwayat pengujiannya tetap tersimpan.</span>
             </span>
           </label>
         ) : (
           <>
             <PasswordInput label="Password awal" value={pw} onChange={setPw} autoComplete="new-password" />
             <PasswordInput label="Ulangi password" value={pw2} onChange={setPw2} autoComplete="new-password" />
-            <p className="text-xs text-ink-soft">Minimal 8 karakter. Pengguna bisa menggantinya sendiri lewat menu Ganti Password.</p>
+            <p className="text-xs text-ink-soft">Minimal 8 karakter. Pengguna dapat menggantinya sendiri melalui menu Ganti password.</p>
           </>
         )}
         <div className="flex justify-end gap-2 pt-2">

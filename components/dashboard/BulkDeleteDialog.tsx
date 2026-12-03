@@ -68,7 +68,7 @@ export function BulkDeleteDialog({ actions, onClose }: { actions: BulkDeleteActi
 
             {!preview ? (
               <button type="button" onClick={check} disabled={pending || !from || !to} className={`${ghostBtn} w-full`}>
-                {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />} Cek jumlah data
+                {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />} Periksa jumlah data
               </button>
             ) : preview.total === 0 ? (
               <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted ring-1 ring-line" role="status">Tidak ada pengajuan pada rentang tanggal ini.</p>
@@ -80,11 +80,11 @@ export function BulkDeleteDialog({ actions, onClose }: { actions: BulkDeleteActi
                     {preview.waiting} pengajuan masuk · {preview.inProcess} sedang diproses · {preview.done} selesai
                     {preview.photos > 0 && ` · ${preview.photos} foto hasil uji`}. Data uji dan foto ikut terhapus.
                   </p>
-                  <p className="mt-1 text-xs">Sarankan unduh Excel terlebih dahulu bila data masih diperlukan.</p>
+                  <p className="mt-1 text-xs">Disarankan mengunduh Excel terlebih dahulu apabila data masih diperlukan.</p>
                 </div>
                 <label className="block space-y-1.5 text-sm font-semibold text-ink">
                   <span>Alasan penghapusan</span>
-                  <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="mis. data uji coba sebelum go-live" className={inputCls} />
+                  <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="Contoh: data uji coba sebelum sistem digunakan" className={inputCls} />
                 </label>
                 <button type="button" onClick={remove} disabled={pending || !reason.trim()} className={`${dangerBtn} w-full`}>
                   {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Trash2 className="h-4 w-4" aria-hidden />} Hapus {preview.total} pengajuan
