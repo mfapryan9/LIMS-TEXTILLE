@@ -40,7 +40,7 @@ export const ROLE_SEED = [
 export const LAB_ROLES = ["ADMIN_LAB", "KAUR_LAB"];
 /** Operasional PPIC: mengajukan ke lab, mengatur urutan urgent; notifikasi pengajuan selesai & hasil validasi. */
 export const PPIC_ROLES = ["KASI_PPIC", "KAUR_PPIC"];
-/** Laporan kinerja: seluruh kepala, Kasi & Kaur PPIC, Kaur Lab (Admin Lab tidak). */
+/** Laporan kinerja: seluruh kepala, Kasi & Kaur PPIC, Kasi & Kaur Lab (Admin Lab tidak). */
 export const REPORT_ROLES = ["KEPALA_PRODUKSI_DF", "KEPALA_PPIC", "KASI_LAB", "KASI_PPIC", "KAUR_PPIC", "KAUR_LAB"];
 /** Kepala yang menerima notifikasi setiap pengajuan urgent (intervensi hanya Kepala PPIC & Kepala Produksi DF). */
 export const URGENT_WATCH_ROLES = ["KEPALA_PPIC", "KEPALA_PRODUKSI_DF", "KASI_LAB"];

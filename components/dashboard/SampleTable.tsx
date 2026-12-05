@@ -82,7 +82,7 @@ function RoleActions({ row, user, actions }: { row: SampleRow; user: SessionUser
     return null;
   }
 
-  // ── Seluruh kepala: intervensi pengajuan urgent (batalkan / turunkan urgent)
+  // ── Kepala PPIC & Kepala Produksi DF: intervensi pengajuan urgent (batalkan urgent)
   if (user.canInterveneUrgent && activeUrgent)
     return panel === "cancelUrgent" ? (
       <>
