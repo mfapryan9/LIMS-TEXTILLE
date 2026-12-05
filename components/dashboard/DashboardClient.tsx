@@ -61,7 +61,6 @@ export function DashboardClient(props: {
   const [bulkOpen, setBulkOpen] = useState(false);
   const copy = VIEW_COPY[user.viewMode];
   const canEdit = !!editor && user.canEditSample;
-  const showResults = user.viewMode !== "OPERATOR";
   const showUsers = !!userAdmin && user.canManageUsers;
   const showReport = REPORT_ROLES.includes(user.roleCode); // seluruh kepala, Kasi/Kaur PPIC, Kasi/Kaur Lab; Admin Lab tidak
   const [tab, setTab] = useState<"queue" | "results" | "report" | "users">("queue");
@@ -124,7 +123,7 @@ export function DashboardClient(props: {
   const urgentCount = rows.filter((r) => r.isUrgent && r.status !== "DISETUJUI").length;
   const nav = [
     { key: "queue" as const, label: "Pengajuan laboratorium", icon: ListChecks, count: activeCount as number | null },
-    ...(showResults ? [{ key: "results" as const, label: "Hasil uji selesai", icon: BadgeCheck, count: doneCount as number | null }] : []),
+    { key: "results" as const, label: "Hasil uji selesai", icon: BadgeCheck, count: doneCount as number | null },
     ...(showReport ? [{ key: "report" as const, label: "Laporan kinerja", icon: BarChart3, count: null as number | null }] : []),
     ...(showUsers ? [{ key: "users" as const, label: "Kelola pengguna", icon: Users, count: userAdmin!.users.filter((u) => u.isActive).length as number | null }] : []),
   ];
