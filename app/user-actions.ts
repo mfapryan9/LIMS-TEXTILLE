@@ -9,7 +9,7 @@ import { assertCan } from "@/lib/roles";
 import { checkPassword, validateNewUser, validateUpdateUser, type NewUserInput, type UpdateUserInput, type UserFormResult } from "@/lib/user-input";
 
 /**
- * Kelola akun (Kepala Laboratorium) + ganti password sendiri (semua akun).
+ * Kelola akun (Kepala Seksi Laboratorium) + ganti password sendiri (semua akun).
  * Password tidak pernah ditulis ke audit log. Ganti / reset password membatalkan sesi lama akun itu.
  */
 

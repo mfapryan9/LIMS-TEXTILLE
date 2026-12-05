@@ -14,9 +14,9 @@ describe("deriveNotifications: notifikasi berbeda per peran (Sprint 3)", () => {
   const done = row({ id: "c", status: "DISETUJUI", completedAt: "2026-11-14T06:00:00Z", processorName: "Budi" });
   const all = [incoming, urgent, done];
 
-  it("Admin Lab & Kasi Lab: pengajuan masuk dan urgent (terpisah), tanpa notifikasi selesai", () => {
+  it("Admin Lab & Kaur Lab: pengajuan masuk dan urgent (terpisah), tanpa notifikasi selesai", () => {
     expect(types(all, "ADMIN_LAB").sort()).toEqual(["INCOMING", "URGENT"]);
-    expect(types(all, "KASI_LAB").sort()).toEqual(["INCOMING", "URGENT"]);
+    expect(types(all, "KAUR_LAB").sort()).toEqual(["INCOMING", "URGENT"]);
   });
 
   it("PPIC: hanya notifikasi pengajuan selesai (foto terlampir)", () => {
@@ -26,8 +26,8 @@ describe("deriveNotifications: notifikasi berbeda per peran (Sprint 3)", () => {
     expect(n[0].detail).toContain("Budi");
   });
 
-  it("Kepala PPIC, Kepala Produksi DF, Kepala Lab: hanya notifikasi urgent", () => {
-    expect(types(all, "KALAB")).toEqual(["URGENT"]);
+  it("Kepala PPIC, Kepala Produksi DF, Kasi Lab: hanya notifikasi urgent", () => {
+    expect(types(all, "KASI_LAB")).toEqual(["URGENT"]);
     expect(types(all, "KEPALA_PPIC")).toEqual(["URGENT"]);
     expect(types(all, "KEPALA_PRODUKSI_DF")).toEqual(["URGENT"]);
   });
@@ -52,9 +52,9 @@ describe("permintaan edit / hapus PPIC divalidasi lab (Sprint 4)", () => {
     const n = deriveNotifications([], "ADMIN_LAB", null, now, [change({ type: "DELETE", reason: "order batal" })]);
     expect(n.map((x) => x.type)).toEqual(["CHANGE"]);
     expect(n[0].title).toContain("hapus");
-    expect(deriveNotifications([], "KASI_LAB", null, now, [change({})]).map((x) => x.type)).toEqual(["CHANGE"]);
+    expect(deriveNotifications([], "KAUR_LAB", null, now, [change({})]).map((x) => x.type)).toEqual(["CHANGE"]);
     expect(deriveNotifications([], "KAUR_PPIC", null, now, [change({})])).toEqual([]);
-    expect(deriveNotifications([], "KALAB", null, now, [change({})])).toEqual([]);
+    expect(deriveNotifications([], "KASI_LAB", null, now, [change({})])).toEqual([]);
     expect(deriveNotifications([], "KEPALA_PPIC", null, now, [change({})])).toEqual([]);
   });
 
@@ -81,24 +81,32 @@ describe("permintaan edit / hapus PPIC divalidasi lab (Sprint 4)", () => {
     expect(() => assertCan(u("KAUR_PPIC", "PLANNER"), "reorderUrgent")).not.toThrow();
     expect(() => assertCan(u("KEPALA_PPIC", "MONITOR"), "reorderUrgent")).not.toThrow();
     expect(() => assertCan(u("KEPALA_PRODUKSI_DF", "MONITOR"), "reorderUrgent")).toThrow("FORBIDDEN");
-    expect(() => assertCan(u("KASI_LAB", "OPERATOR"), "reorderUrgent")).toThrow("FORBIDDEN");
+    expect(() => assertCan(u("KAUR_LAB", "OPERATOR"), "reorderUrgent")).toThrow("FORBIDDEN");
     expect(() => assertCan(u("ADMIN_LAB", "OPERATOR"), "reorderUrgent")).toThrow("FORBIDDEN");
-    expect(() => assertCan(u("KALAB", "MONITOR"), "reorderUrgent")).toThrow("FORBIDDEN");
+    expect(() => assertCan(u("KASI_LAB", "MONITOR"), "reorderUrgent")).toThrow("FORBIDDEN");
   });
 
   it("hanya Kepala PPIC yang boleh menghapus data pengajuan secara langsung", () => {
     const u = (roleCode: string, viewMode: SessionUser["viewMode"]) => ({ roleCode, viewMode } as SessionUser);
     expect(() => assertCan(u("KEPALA_PPIC", "MONITOR"), "deleteSample")).not.toThrow();
-    const others = [["KEPALA_PRODUKSI_DF", "MONITOR"], ["KALAB", "MONITOR"], ["KASI_PPIC", "PLANNER"], ["KAUR_PPIC", "PLANNER"], ["KASI_LAB", "OPERATOR"], ["ADMIN_LAB", "OPERATOR"]] as const;
+    const others = [["KEPALA_PRODUKSI_DF", "MONITOR"], ["KASI_LAB", "MONITOR"], ["KASI_PPIC", "PLANNER"], ["KAUR_PPIC", "PLANNER"], ["KAUR_LAB", "OPERATOR"], ["ADMIN_LAB", "OPERATOR"]] as const;
     for (const [code, mode] of others) expect(() => assertCan(u(code, mode), "deleteSample")).toThrow("FORBIDDEN");
   });
 });
 
 describe("aktor Sprint 4", () => {
-  it("laporan kinerja untuk kepala, Kasi/Kaur PPIC, dan Kasi Lab; Admin Lab tidak", async () => {
+  it("laporan kinerja untuk kepala, Kasi/Kaur PPIC, dan Kaur Lab; Admin Lab tidak", async () => {
     const { REPORT_ROLES, ROLE_SEED } = await import("./roles");
-    expect(ROLE_SEED.map((r) => r.code).sort()).toEqual(["ADMIN_LAB", "KALAB", "KASI_LAB", "KASI_PPIC", "KAUR_PPIC", "KEPALA_PPIC", "KEPALA_PRODUKSI_DF"]);
+    expect(ROLE_SEED.map((r) => r.code).sort()).toEqual(["ADMIN_LAB", "KASI_LAB", "KASI_PPIC", "KAUR_LAB", "KAUR_PPIC", "KEPALA_PPIC", "KEPALA_PRODUKSI_DF"]);
     expect(REPORT_ROLES).not.toContain("ADMIN_LAB");
     expect(REPORT_ROLES).toHaveLength(6);
+  });
+
+  it("intervensi urgent hanya Kepala PPIC dan Kepala Produksi DF; Kasi Lab mengelola akun", async () => {
+    const { ROLE_SEED } = await import("./roles");
+    const flag = (k: "canInterveneUrgent" | "canManageUsers") =>
+      ROLE_SEED.filter((r) => (r as Record<string, unknown>)[k]).map((r) => r.code).sort();
+    expect(flag("canInterveneUrgent")).toEqual(["KEPALA_PPIC", "KEPALA_PRODUKSI_DF"]);
+    expect(flag("canManageUsers")).toEqual(["KASI_LAB"]);
   });
 });

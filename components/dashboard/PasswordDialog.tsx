@@ -55,7 +55,7 @@ export function PasswordInput({ label, value, onChange, autoComplete, autoFocus 
 }
 
 /**
- * Ganti password sendiri (mode "own": wajib password lama) atau reset password akun lain oleh Kepala Lab (mode "reset").
+ * Ganti password sendiri (mode "own": wajib password lama) atau reset password akun lain oleh Kasi Lab (mode "reset").
  */
 export function PasswordDialog(props:
   | { mode: "own"; onSubmit: (oldPw: string, newPw: string) => Promise<UserFormResult>; onClose: () => void }

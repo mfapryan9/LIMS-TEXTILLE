@@ -461,7 +461,7 @@ export function SampleForm(props: {
                   </span>
                   <span className="text-sm">
                     <span className={`flex items-center gap-1 font-semibold ${values.isUrgent ? "text-fuchsia-700" : "text-ink"}`}><Zap className="h-4 w-4" aria-hidden /> Tandai URGENT</span>
-                    <span className="block text-xs text-ink-muted">Pengajuan langsung ditempatkan paling atas pada antrean laboratorium dan notifikasi dikirim kepada Kepala PPIC, Kepala Produksi DF, serta Kepala Laboratorium.</span>
+                    <span className="block text-xs text-ink-muted">Pengajuan langsung ditempatkan paling atas pada antrean laboratorium dan notifikasi dikirim kepada Kepala PPIC, Kepala Produksi DF, serta Kepala Seksi Laboratorium.</span>
                   </span>
                 </label>
               )}

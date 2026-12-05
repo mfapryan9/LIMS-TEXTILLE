@@ -27,16 +27,16 @@ Login memakai **username**. Password awal akun hasil seed: `lims12345` (atau `SE
 |---|---|---|
 | kepala.produksi.df | Kepala Produksi DF | Memantau, laporan kinerja, intervensi (batalkan) urgent. Notifikasi urgent |
 | kepala.ppic | Kepala PPIC | Memantau, laporan kinerja, intervensi (batalkan) urgent, atur urutan urgent, **hapus data pengajuan**. Notifikasi urgent |
-| kalab | Kepala Laboratorium | Memantau, laporan kinerja, intervensi (batalkan) urgent, **Kelola pengguna**. Notifikasi urgent |
+| kasi.lab | Kepala Seksi Laboratorium | Memantau, laporan kinerja, **Kelola pengguna**. Notifikasi urgent (tanpa intervensi urgent) |
 | kasi.ppic | Kepala Seksi PPIC | Mengoperasikan PPIC: mengajukan ke lab (termasuk urgent, scan SPK), atur urutan urgent, minta edit/hapus + laporan kinerja |
 | kaur.ppic | Kepala Urusan PPIC | Mengoperasikan PPIC (sama dengan Kasi PPIC) + laporan kinerja |
-| kasi.lab | Kepala Seksi Laboratorium | Mengoperasikan lab: Proses (pilih grup), Selesai + foto, validasi edit/hapus + laporan kinerja |
-| admin.lab | Admin Lab | Mengoperasikan lab (sama dengan Kasi Lab), **tanpa** laporan kinerja |
+| kaur.lab | Kepala Urusan Laboratorium | Mengoperasikan lab: Proses (pilih grup), Selesai + foto, validasi edit/hapus + laporan kinerja |
+| admin.lab | Admin Lab | Mengoperasikan lab (sama dengan Kaur Lab), **tanpa** laporan kinerja |
 
-Grup pemroses: ALNI, ATYKAH, SELA · ALFATH, KASIM, NOPAL · PIO, NURJANAH, JELYN · RAHMA, SYIFA, CAHYONO (`lib/processors.ts`).
+Grup pelaksana: ALNI, ATYKAH, SELA · ALFATH, KASIM, NOPAL · PIO, NURJANAH, JELYN · RAHMA, SYIFA, CAHYONO (`lib/processors.ts`).
 
 Semua peran memiliki menu **Laporan kinerja** (rentang tanggal pengajuan dari–sampai: jumlah pengajuan, tepat waktu,
-lama menunggu & lama proses, per grup pemroses dan kelompok mesin, order terlama yang belum selesai) dan tombol
+lama menunggu & lama proses, per grup pelaksana dan kelompok mesin, order terlama yang belum selesai) dan tombol
 **Unduh Excel** di daftar pengajuan, hasil uji, dan laporan. Pencarian bisa diurutkan: terlama belum diproses,
 diproses paling lama, dan selesai paling lama.
 

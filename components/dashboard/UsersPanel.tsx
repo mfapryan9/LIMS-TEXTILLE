@@ -43,13 +43,17 @@ export function roleAccess(r: RoleOption): { label: string; tone: string; text: 
     return { label: "Operasional laboratorium", tone: "bg-sky-50 text-sky-800 ring-sky-200", text: `Memproses pengajuan, melampirkan foto hasil uji, dan memvalidasi edit/hapus${report}` };
   if (r.canEditSample)
     return { label: "Operasional PPIC", tone: "bg-amber-50 text-amber-800 ring-amber-200", text: `Mengajukan sampel ke laboratorium (termasuk urgent), mengatur urutan urgent, dan mengajukan edit/hapus${report}` };
+  if (r.canManageUsers)
+    return {
+      label: "Pemantauan dan pengelola pengguna",
+      tone: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+      text: r.canInterveneUrgent ? "Pemantauan, laporan kinerja, pembatalan urgent, dan pengelolaan akun pengguna" : "Pemantauan, laporan kinerja, dan pengelolaan akun pengguna",
+    };
   if (r.canInterveneUrgent)
     return {
-      label: r.canManageUsers ? "Kepala dan pengelola pengguna" : "Kepala (pemantauan)",
+      label: "Kepala (pemantauan)",
       tone: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-      text: r.canManageUsers
-        ? "Pemantauan, laporan kinerja, pembatalan urgent, dan pengelolaan akun pengguna"
-        : SAMPLE_DELETE_ROLES.includes(r.code)
+      text: SAMPLE_DELETE_ROLES.includes(r.code)
           ? "Pemantauan, laporan kinerja, pembatalan urgent, pengaturan urutan urgent, dan penghapusan data pengajuan"
           : "Pemantauan, laporan kinerja, dan pembatalan urgent",
     };

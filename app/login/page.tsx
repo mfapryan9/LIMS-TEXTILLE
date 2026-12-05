@@ -83,7 +83,7 @@ export default async function LoginPage() {
           <div aria-hidden className="mt-4 h-1 w-10 rounded-full bg-accent" />
 
           <h2 className="mt-8 text-3xl font-bold tracking-tight text-ink">Selamat Datang</h2>
-          <p className="mb-8 mt-2 text-sm text-ink-muted">Silakan masuk menggunakan username dan password yang diberikan oleh Kepala Laboratorium.</p>
+          <p className="mb-8 mt-2 text-sm text-ink-muted">Silakan masuk menggunakan username dan password yang diberikan oleh Kepala Seksi Laboratorium.</p>
           <LoginForm />
         </div>
       </section>

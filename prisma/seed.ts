@@ -91,7 +91,7 @@ async function main() {
 
   const op = users.ADMIN_LAB;
   const ppic = users.KAUR_PPIC; // pengajuan ke lab oleh PPIC (Kasi / Kaur PPIC)
-  const kalab = users.KALAB; // approver riwayat: Kepala Laboratorium
+  const kasiLab = users.KASI_LAB; // approver riwayat: Kepala Seksi Laboratorium
   const kadf = users.KEPALA_PRODUKSI_DF; // approver: Kepala Produksi DF
 
   // ── Riwayat selesai dari Excel (status DISETUJUI). Excel tidak mencatat jumlah percobaan → 1 uji, ACC saat TGL SELESAI.
@@ -107,7 +107,7 @@ async function main() {
             trialNo: 1, operatorId: op, status: "SELESAI",
             startedAt: wib(s.startedDate, 8), finishedAt: wib(s.finishedDate, 14),
             notes: `Data historis Excel (${s.sheet}, baris ${s.excelRow})`,
-            decision: "APPROVED", approverId: kalab, decidedAt: wib(s.finishedDate, 15),
+            decision: "APPROVED", approverId: kasiLab, decidedAt: wib(s.finishedDate, 15),
           },
         },
       },
@@ -164,7 +164,7 @@ async function main() {
               finishedAt: finished ? wib(startDay, 13) : null,
               notes: finished ? `Formula uji ke-${i + 1}` : null,
               decision: t.decision ?? "PENDING",
-              approverId: decided ? (t.approver === "KADF" ? kadf : kalab) : null,
+              approverId: decided ? (t.approver === "KADF" ? kadf : kasiLab) : null,
               decidedAt: decided ? wib(startDay, 15) : null,
               rejectNote: t.decision === "REJECTED" ? t.note ?? null : null,
             } as const;

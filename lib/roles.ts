@@ -19,30 +19,31 @@ export interface SessionUser {
 
 /**
  * Seed untuk tabel roles (aktor Sprint 4).
- * - Kepala Produksi DF, Kepala PPIC, Kepala Laboratorium: memantau, melihat laporan kinerja, dan mengintervensi
- *   (membatalkan) urgent. Kepala PPIC juga mengatur urutan urgent dan menghapus data pengajuan; Kepala Laboratorium mengelola akun.
+ * - Kepala Produksi DF & Kepala PPIC: memantau, melihat laporan kinerja, dan mengintervensi (membatalkan) urgent.
+ *   Kepala PPIC juga mengatur urutan urgent dan menghapus data pengajuan.
+ * - Kepala Seksi Laboratorium: memantau, melihat laporan kinerja, dan mengelola akun (tanpa intervensi urgent).
  * - Kepala Seksi PPIC & Kepala Urusan PPIC: mengoperasikan sisi PPIC (mengajukan ke lab, minta edit/hapus, urutan urgent) + laporan kinerja.
- * - Kepala Seksi Laboratorium: mengoperasikan sisi lab (proses, selesai + foto, validasi edit/hapus) + laporan kinerja.
+ * - Kepala Urusan Laboratorium: mengoperasikan sisi lab (proses, selesai + foto, validasi edit/hapus) + laporan kinerja.
  * - Admin Lab: mengoperasikan sisi lab, tanpa laporan kinerja.
  */
 export const ROLE_SEED = [
   { code: "KEPALA_PRODUKSI_DF", name: "Kepala Produksi DF", viewMode: "MONITOR", canInterveneUrgent: true },
   { code: "KEPALA_PPIC", name: "Kepala PPIC", viewMode: "MONITOR", canInterveneUrgent: true },
-  { code: "KALAB", name: "Kepala Laboratorium", viewMode: "MONITOR", canInterveneUrgent: true, canManageUsers: true },
+  { code: "KASI_LAB", name: "Kepala Seksi Laboratorium", viewMode: "MONITOR", canManageUsers: true },
   { code: "KASI_PPIC", name: "Kepala Seksi PPIC", viewMode: "PLANNER", canEditSample: true, canEditDue: true, canMarkUrgent: true },
   { code: "KAUR_PPIC", name: "Kepala Urusan PPIC", viewMode: "PLANNER", canEditSample: true, canEditDue: true, canMarkUrgent: true },
-  { code: "KASI_LAB", name: "Kepala Seksi Laboratorium", viewMode: "OPERATOR" },
+  { code: "KAUR_LAB", name: "Kepala Urusan Laboratorium", viewMode: "OPERATOR" },
   { code: "ADMIN_LAB", name: "Admin Lab", viewMode: "OPERATOR" },
 ] as const;
 
 /** Operasional lab: notifikasi pengajuan masuk/urgent/validasi, memproses, memvalidasi edit/hapus. */
-export const LAB_ROLES = ["ADMIN_LAB", "KASI_LAB"];
+export const LAB_ROLES = ["ADMIN_LAB", "KAUR_LAB"];
 /** Operasional PPIC: mengajukan ke lab, mengatur urutan urgent; notifikasi pengajuan selesai & hasil validasi. */
 export const PPIC_ROLES = ["KASI_PPIC", "KAUR_PPIC"];
-/** Laporan kinerja: seluruh kepala, Kasi & Kaur PPIC, Kasi Lab (Admin Lab tidak). */
-export const REPORT_ROLES = ["KEPALA_PRODUKSI_DF", "KEPALA_PPIC", "KALAB", "KASI_PPIC", "KAUR_PPIC", "KASI_LAB"];
-/** Kepala yang menerima notifikasi setiap pengajuan urgent (dan dapat mengintervensinya). */
-export const URGENT_WATCH_ROLES = ["KEPALA_PPIC", "KEPALA_PRODUKSI_DF", "KALAB"];
+/** Laporan kinerja: seluruh kepala, Kasi & Kaur PPIC, Kaur Lab (Admin Lab tidak). */
+export const REPORT_ROLES = ["KEPALA_PRODUKSI_DF", "KEPALA_PPIC", "KASI_LAB", "KASI_PPIC", "KAUR_PPIC", "KAUR_LAB"];
+/** Kepala yang menerima notifikasi setiap pengajuan urgent (intervensi hanya Kepala PPIC & Kepala Produksi DF). */
+export const URGENT_WATCH_ROLES = ["KEPALA_PPIC", "KEPALA_PRODUKSI_DF", "KASI_LAB"];
 
 /** Status yang relevan per tampilan (tab default di dashboard). */
 export const VIEW_DEFAULT_STATUSES: Record<ViewMode, string[] | "ALL"> = {

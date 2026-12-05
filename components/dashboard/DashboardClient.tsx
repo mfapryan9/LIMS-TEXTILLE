@@ -24,7 +24,7 @@ const VIEW_COPY: Record<ViewMode, { title: string; hint: string }> = {
   OPERATOR: { title: "Pengajuan masuk laboratorium", hint: "Daftar pengajuan dari PPIC. Tekan Proses dan pilih grup pelaksana, lalu selesaikan dengan melampirkan foto hasil uji. Pengajuan urgent berada paling atas sesuai urutan yang diatur PPIC, diikuti Critical Ratio terkecil." },
   APPROVER: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium." },
   PLANNER: { title: "Pengajuan ke laboratorium", hint: "Ajukan sampel ke laboratorium (tandai urgent apabila mendesak), pantau prosesnya, dan lihat foto hasil uji setelah pengajuan selesai. Perubahan atau penghapusan pengajuan berlaku setelah divalidasi oleh bagian laboratorium." },
-  MONITOR: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium beserta pelaksana dan hasil ujinya. Kepala bagian dapat membatalkan status urgent apabila diperlukan." },
+  MONITOR: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium beserta pelaksana dan hasil ujinya. Kepala PPIC dan Kepala Produksi DF dapat membatalkan status urgent apabila diperlukan." },
 };
 
 type Option = { id: string; name: string };
@@ -52,7 +52,7 @@ export function DashboardClient(props: {
   machines: MachineGroup[]; // kelompok mesin = sheet Excel, urut A–E
   actions: SampleActions & { markNotificationsSeen: () => Promise<void> };
   editor?: SampleEditor; // tambah / edit SPK (hanya untuk role yang berhak)
-  userAdmin?: UserAdmin; // kelola pengguna (hanya Kepala Laboratorium)
+  userAdmin?: UserAdmin; // kelola pengguna (hanya Kepala Seksi Laboratorium)
   bulkDelete?: BulkDeleteActions; // hapus massal per rentang tanggal (hanya Kepala PPIC)
   changePassword?: (oldPassword: string, newPassword: string) => Promise<UserFormResult>;
   onLogout?: () => Promise<void>;
@@ -63,7 +63,7 @@ export function DashboardClient(props: {
   const canEdit = !!editor && user.canEditSample;
   const showResults = user.viewMode !== "OPERATOR";
   const showUsers = !!userAdmin && user.canManageUsers;
-  const showReport = REPORT_ROLES.includes(user.roleCode); // kepala, Kasi/Kaur PPIC, Kasi Lab; Admin Lab tidak
+  const showReport = REPORT_ROLES.includes(user.roleCode); // kepala, Kasi/Kaur PPIC, Kaur Lab; Admin Lab tidak
   const [tab, setTab] = useState<"queue" | "results" | "report" | "users">("queue");
   const [pwOpen, setPwOpen] = useState(false);
   const pageTitle = tab === "results" ? "Hasil uji selesai" : tab === "report" ? "Laporan kinerja" : tab === "users" ? "Kelola pengguna" : copy.title;

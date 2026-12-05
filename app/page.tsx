@@ -50,7 +50,7 @@ export default async function DashboardPage() {
     createdAt: c.createdAt.toISOString(), decidedAt: c.decidedAt?.toISOString() ?? null, decidedByName: c.decidedBy?.name ?? null, decisionNote: c.decisionNote,
   }));
 
-  // Kelola pengguna: hanya dimuat untuk Kepala Laboratorium (canManageUsers)
+  // Kelola pengguna: hanya dimuat untuk Kepala Seksi Laboratorium (canManageUsers)
   const [users, roles] = user.canManageUsers
     ? await Promise.all([
         prisma.user.findMany({ select: { id: true, username: true, name: true, roleId: true, isActive: true, createdAt: true } }),
