@@ -7,7 +7,7 @@ import { fieldCls, type MachineGroup } from "./header-parts";
 import { fmtDate, fmtStamp, PartyChips, PhotoLink } from "./SampleTable";
 import { ExportButton, fileStamp, rowsSheet } from "./ExportButton";
 
-/** Hasil uji yang sudah selesai: pemroses, durasi dari masuk laboratorium, ketepatan waktu, CR saat order (sama dengan Excel). */
+/** Hasil uji yang sudah selesai: pelaksana, durasi dari masuk laboratorium, ketepatan waktu, CR saat order (sama dengan Excel). */
 export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: MachineGroup[] }) {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("ALL");
@@ -52,7 +52,7 @@ export function ResultsTable({ rows, groups }: { rows: SampleRow[]; groups: Mach
         <ExportButton build={() => ({ filename: `DyeLIMS-hasil-uji-${fileStamp()}`, sheets: [rowsSheet("Hasil uji selesai", visible, "Hasil uji selesai · DyeLIMS")] })} />
         <span className="relative w-full sm:w-80">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari order, customer, proses, pemroses" aria-label="Cari hasil uji" className={`${fieldCls} w-full pl-10`} />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari order, customer, proses, pelaksana" aria-label="Cari hasil uji" className={`${fieldCls} w-full pl-10`} />
         </span>
         </span>
       </div>

@@ -1,6 +1,6 @@
 import type { Cell, SheetSpec } from "./export-xlsx";
 
-/** Kolom yang dibutuhkan pivot per grup pemroses (subset SampleRow). */
+/** Kolom yang dibutuhkan pivot per grup pelaksana (subset SampleRow). */
 export interface PivotSource {
   colorCode: string | null;
   motif: string | null;
@@ -27,7 +27,7 @@ export const PIVOT_COLUMNS = [
 ];
 
 /**
- * Pivot seperti di Excel lab: dikelompokkan per pelaksana (grup pemroses), satu baris per partai,
+ * Pivot seperti di Excel lab: dikelompokkan per grup pelaksana, satu baris per partai,
  * kolom pengajuan hanya ditulis pada baris pertama, subtotal per grup, dan total keseluruhan.
  * Urutan baris mengikuti urutan rows (antrean); No. urut = posisi pengajuan pada rows.
  */

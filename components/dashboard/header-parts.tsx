@@ -213,7 +213,7 @@ export function FilterBar({ value, onChange }: { value: Filters; onChange: (f: F
           type="search"
           value={value.q}
           onChange={(e) => set("q", e.target.value)}
-          placeholder="Cari nomor order, customer, No. CM, warna, partai, pengaju, pemroses"
+          placeholder="Cari nomor order, customer, No. CM, warna, partai, pengaju, pelaksana"
           aria-label="Cari pengajuan"
           className={`${fieldCls} w-full pl-10`}
         />

@@ -34,7 +34,7 @@ describe("laporan kinerja (rentang tanggal custom)", () => {
     expect(rep.byProcessor[0]).toMatchObject({ name: g, total: 2, done: 2, onTime: 1 });
   });
 
-  it("data lama (pemroses 'Operator Lab' hasil migrasi) tidak memengaruhi rata-rata lama menunggu", () => {
+  it("data lama (pelaksana 'Operator Lab' hasil migrasi) tidak memengaruhi rata-rata lama menunggu", () => {
     const rows = [
       r({ status: "DALAM_PROSES", processorName: "Operator Lab", createdAt: "2026-10-01T01:00:00Z", processStartedAt: "2026-11-14T02:00:00Z" }),
       r({ status: "DALAM_PROSES", processorName: PROCESSOR_GROUP_NAMES[0], processStartedAt: "2026-11-10T05:00:00Z" }),
@@ -53,7 +53,7 @@ describe("laporan kinerja (rentang tanggal custom)", () => {
   });
 });
 
-describe("grup pemroses lab", () => {
+describe("grup pelaksana lab", () => {
   it("empat grup tetap, nama grup memuat anggotanya", () => {
     expect(PROCESSOR_GROUP_NAMES).toEqual([
       "Grup ALNI, ATYKAH, SELA",

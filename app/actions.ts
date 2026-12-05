@@ -33,12 +33,12 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-/** Operator mulai memproses pengajuan: wajib memilih grup pemroses. Status → Dalam proses (tampil di semua user). */
+/** Operator mulai memproses pengajuan: wajib memilih grup pelaksana. Status → Dalam proses (tampil di semua user). */
 export async function startProcess(sampleId: string, processorName: string): Promise<ActionResult> {
   const user = await getSessionUser();
   assertCan(user, "processRequest");
   const name = String(processorName ?? "").trim();
-  if (!isProcessorGroup(name)) return { ok: false, error: "Pilih grup pemroses dari daftar" };
+  if (!isProcessorGroup(name)) return { ok: false, error: "Pilih grup pelaksana dari daftar" };
 
   const res = await prisma.$transaction(async (tx): Promise<ActionResult> => {
     const s = await tx.sample.findUnique({ where: { id: sampleId }, include: { trials: { orderBy: { trialNo: "desc" }, take: 1 } } });

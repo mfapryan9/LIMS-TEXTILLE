@@ -21,10 +21,10 @@ import { BulkDeleteDialog, type BulkDeleteActions } from "./BulkDeleteDialog";
 import { fmtDate, SampleTable, type SampleActions } from "./SampleTable";
 
 const VIEW_COPY: Record<ViewMode, { title: string; hint: string }> = {
-  OPERATOR: { title: "Pengajuan masuk laboratorium", hint: "Daftar pengajuan dari PPIC. Tekan Proses dan pilih grup pemroses, lalu selesaikan dengan melampirkan foto hasil uji. Pengajuan urgent berada paling atas sesuai urutan yang diatur PPIC, diikuti Critical Ratio terkecil." },
+  OPERATOR: { title: "Pengajuan masuk laboratorium", hint: "Daftar pengajuan dari PPIC. Tekan Proses dan pilih grup pelaksana, lalu selesaikan dengan melampirkan foto hasil uji. Pengajuan urgent berada paling atas sesuai urutan yang diatur PPIC, diikuti Critical Ratio terkecil." },
   APPROVER: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium." },
   PLANNER: { title: "Pengajuan ke laboratorium", hint: "Ajukan sampel ke laboratorium (tandai urgent apabila mendesak), pantau prosesnya, dan lihat foto hasil uji setelah pengajuan selesai. Perubahan atau penghapusan pengajuan berlaku setelah divalidasi oleh bagian laboratorium." },
-  MONITOR: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium beserta pemroses dan hasil ujinya. Kepala bagian dapat membatalkan status urgent apabila diperlukan." },
+  MONITOR: { title: "Pemantauan pengajuan laboratorium", hint: "Pantau seluruh pengajuan laboratorium beserta pelaksana dan hasil ujinya. Kepala bagian dapat membatalkan status urgent apabila diperlukan." },
 };
 
 type Option = { id: string; name: string };
@@ -252,9 +252,9 @@ export function DashboardClient(props: {
           <div aria-hidden className="mt-2 h-1 w-12 rounded-full bg-accent" />
           <p className="mt-1 max-w-3xl text-sm text-ink-muted">
             {tab === "results"
-              ? "Daftar pengajuan yang telah selesai beserta pemroses, durasi sejak masuk laboratorium, dan foto hasil uji (resep)."
+              ? "Daftar pengajuan yang telah selesai beserta pelaksana, durasi sejak masuk laboratorium, dan foto hasil uji (resep)."
               : tab === "report"
-                ? "Rekapitulasi kinerja laboratorium pada rentang tanggal pengajuan yang dipilih, meliputi jumlah pengajuan, ketepatan waktu, lama menunggu, dan lama proses per grup pemroses serta kelompok mesin."
+                ? "Rekapitulasi kinerja laboratorium pada rentang tanggal pengajuan yang dipilih, meliputi jumlah pengajuan, ketepatan waktu, lama menunggu, dan lama proses per grup pelaksana serta kelompok mesin."
               : tab === "users"
                 ? "Tambahkan akun baru, ubah nama atau peran, atur ulang password yang terlupa, dan nonaktifkan akun yang tidak lagi digunakan."
                 : copy.hint}

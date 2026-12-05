@@ -6,7 +6,7 @@ const r = (o: Partial<PivotSource>): PivotSource => ({
   parties: [], processorName: null, statusLabel: "Sedang diproses", ...o,
 });
 
-describe("pivot per grup pemroses", () => {
+describe("pivot per grup pelaksana", () => {
   it("mengelompokkan per pelaksana, satu baris per partai, dengan subtotal dan total", () => {
     const sheet = pivotByProcessor("Pivot", "judul", [
       r({ processorName: "Grup B", parties: ["P-01", "P-02"] }),

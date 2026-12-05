@@ -23,7 +23,7 @@ const COLUMNS: { header: string; width?: number; get: (r: SampleRow) => string |
   { header: "Urgent", width: 8, get: (r) => (r.isUrgent ? "Ya" : null) },
   { header: "Status", width: 16, get: (r) => STATUS_LABEL[r.status] },
   { header: "CR", width: 7, get: (r) => (r.status === "DISETUJUI" ? null : r.cr) },
-  { header: "Pemroses", width: 26, get: (r) => r.processorName },
+  { header: "Pelaksana", width: 26, get: (r) => r.processorName },
   { header: "Mulai diproses", width: 20, get: (r) => (r.processStartedAt ? fmtStamp(r.processStartedAt) : null) },
   { header: "Selesai", width: 20, get: (r) => (r.completedAt ? fmtStamp(r.completedAt) : r.approvedAt ? fmtDate(r.approvedAt) : null) },
   { header: "Lama di laboratorium (hari)", width: 12, get: (r) => r.labDays },
@@ -42,12 +42,12 @@ export function rowsSheet(name: string, rows: SampleRow[], title?: string): Shee
   };
 }
 
-/** Excel antrean untuk kepala: pivot urgent per grup pemroses, pivot semua per grup pemroses, dan detail. */
+/** Excel antrean untuk kepala: pivot urgent per grup pelaksana, pivot semua per grup pelaksana, dan detail. */
 export function queueSheets(rows: SampleRow[], stamp: string): SheetSpec[] {
   const src = (list: SampleRow[]) => list.map((r) => ({ ...r, statusLabel: STATUS_LABEL[r.status] }));
   return [
-    pivotByProcessor("Pivot urgent", `Pengajuan urgent per grup pemroses · diunduh ${stamp}`, src(rows.filter((r) => r.isUrgent))),
-    pivotByProcessor("Pivot semua", `Seluruh pengajuan per grup pemroses · diunduh ${stamp}`, src(rows)),
+    pivotByProcessor("Pivot urgent", `Pengajuan urgent per grup pelaksana · diunduh ${stamp}`, src(rows.filter((r) => r.isUrgent))),
+    pivotByProcessor("Pivot semua", `Seluruh pengajuan per grup pelaksana · diunduh ${stamp}`, src(rows)),
     rowsSheet("Detail", rows, `Detail pengajuan laboratorium DyeLIMS · diunduh ${stamp}`),
   ];
 }

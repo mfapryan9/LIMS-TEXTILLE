@@ -19,7 +19,7 @@ export interface ReportSource {
 const HOUR = 3_600_000;
 
 /**
- * Data lama (sebelum Sprint 3) diberi pemroses "Operator Lab" dan waktu mulai proses = saat migrasi,
+ * Data lama (sebelum Sprint 3) diberi pelaksana "Operator Lab" dan waktu mulai proses = saat migrasi,
  * sehingga tidak dipakai untuk rata-rata lama menunggu / lama proses.
  */
 export const LEGACY_PROCESSOR = "Operator Lab";

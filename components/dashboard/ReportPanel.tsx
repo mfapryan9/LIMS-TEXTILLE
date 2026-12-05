@@ -67,7 +67,7 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
             ["Dicetak", fmtStamp(new Date().toISOString())],
           ],
         },
-        statSheet("Per grup pemroses", `Kinerja per grup pemroses · ${rangeLabel}`, r.byProcessor, "Grup pemroses"),
+        statSheet("Per grup pelaksana", `Kinerja per grup pelaksana · ${rangeLabel}`, r.byProcessor, "Grup pelaksana"),
         statSheet("Per kelompok mesin", `Kinerja per kelompok mesin · ${rangeLabel}`, r.byMachine, "Kelompok mesin"),
         rowsSheet("Detail pengajuan", ranged, `Detail pengajuan · ${rangeLabel}`),
       ],
@@ -117,7 +117,7 @@ export function ReportPanel({ rows, groups }: { rows: SampleRow[]; groups: Machi
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <StatTable title="Kinerja per grup pemroses" col="Grup pemroses" list={report.byProcessor} empty="Belum ada pengajuan yang diproses pada periode ini." />
+        <StatTable title="Kinerja per grup pelaksana" col="Grup pelaksana" list={report.byProcessor} empty="Belum ada pengajuan yang diproses pada periode ini." />
         <StatTable title="Kinerja per kelompok mesin" col="Kelompok mesin" list={report.byMachine} empty="Tidak ada pengajuan pada periode ini." renderName={(n) => <MachineChip name={n} color={machineColor(n)} />} />
       </div>
 

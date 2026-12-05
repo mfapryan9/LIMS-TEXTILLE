@@ -1,4 +1,4 @@
-/** Grup pemroses di laboratorium. Operator memilih grup saat mulai memproses pengajuan. */
+/** Grup pelaksana di laboratorium. Operator memilih grup saat mulai memproses pengajuan. */
 export const PROCESSOR_GROUPS = [
   ["ALNI", "ATYKAH", "SELA"],
   ["ALFATH", "KASIM", "NOPAL"],

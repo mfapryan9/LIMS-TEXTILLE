@@ -51,15 +51,15 @@ function RoleActions({ row, user, actions }: { row: SampleRow; user: SessionUser
   const { pending, run, err } = useRun(() => { setPanel(null); setText(""); });
   const activeUrgent = row.isUrgent && row.status !== "DISETUJUI";
 
-  // ── Operator Lab: pilih grup pemroses, lalu selesaikan dengan foto hasil uji
+  // ── Operator Lab: pilih grup pelaksana, lalu selesaikan dengan foto hasil uji
   if (user.viewMode === "OPERATOR") {
     if (row.status === "MENUNGGU")
       return panel === "process" ? (
         <>
           <span className="flex flex-wrap items-center justify-end gap-1.5">
-            <select autoFocus value={text} onChange={(e) => setText(e.target.value)} aria-label="Grup pemroses"
+            <select autoFocus value={text} onChange={(e) => setText(e.target.value)} aria-label="Grup pelaksana"
               className="w-56 rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100">
-              <option value="">Pilih grup pemroses</option>
+              <option value="">Pilih grup pelaksana</option>
               {PROCESSOR_GROUP_NAMES.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
             <button className={primary} disabled={pending || !text} onClick={() => run(() => actions.startProcess(row.id, text))}><Check className={icon} aria-hidden />Mulai proses</button>
