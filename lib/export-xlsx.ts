@@ -8,6 +8,8 @@ export interface SheetSpec {
   title?: string; // baris judul di atas tabel
   columns: { header: string; width?: number }[];
   rows: Cell[][];
+  rowStyles?: ("group" | "total" | undefined)[]; // baris judul kelompok / subtotal (pivot)
+  noFilter?: boolean;
 }
 
 export async function downloadXlsx(filename: string, sheets: SheetSpec[]) {
@@ -30,10 +32,26 @@ export async function downloadXlsx(filename: string, sheets: SheetSpec[]) {
       c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF8A2B25" } };
       c.alignment = { vertical: "middle", wrapText: true };
     });
-    for (const r of spec.rows) ws.addRow(r).alignment = { vertical: "top", wrapText: true };
+    spec.rows.forEach((r, i) => {
+      const row = ws.addRow(r);
+      row.alignment = { vertical: "top", wrapText: true };
+      const st = spec.rowStyles?.[i];
+      if (st === "group") {
+        row.font = { bold: true, color: { argb: "FF5C1A16" } };
+        ws.mergeCells(row.number, 1, row.number, spec.columns.length);
+        row.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF6E7D8" } };
+        row.getCell(1).alignment = { vertical: "middle", wrapText: false };
+      } else if (st === "total") {
+        row.font = { bold: true };
+        row.eachCell({ includeEmpty: true }, (c) => {
+          c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF2F2F2" } };
+          c.border = { top: { style: "thin", color: { argb: "FF999999" } } };
+        });
+      }
+    });
     spec.columns.forEach((c, i) => (ws.getColumn(i + 1).width = c.width ?? 16));
     ws.views = [{ state: "frozen", ySplit: headerRow }];
-    ws.autoFilter = { from: { row: headerRow, column: 1 }, to: { row: headerRow, column: spec.columns.length } };
+    if (!spec.noFilter) ws.autoFilter = { from: { row: headerRow, column: 1 }, to: { row: headerRow, column: spec.columns.length } };
   }
 
   const buf = await wb.xlsx.writeBuffer();

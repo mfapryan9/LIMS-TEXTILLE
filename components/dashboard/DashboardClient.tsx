@@ -13,7 +13,7 @@ import { applyFilters, DEFAULT_FILTERS, FilterBar, MachineGroupTabs, Notificatio
 import { PasswordDialog } from "./PasswordDialog";
 import { ResultsTable } from "./ResultsTable";
 import { ReportPanel } from "./ReportPanel";
-import { ExportButton, fileStamp, rowsSheet } from "./ExportButton";
+import { ExportButton, fileStamp, queueSheets, rowsSheet } from "./ExportButton";
 import { UsersPanel, type UserAdmin } from "./UsersPanel";
 import type { UserFormResult } from "@/lib/user-input";
 import { SampleForm } from "./SampleForm";
@@ -304,7 +304,7 @@ export function DashboardClient(props: {
                       <Trash2 className="h-4 w-4" aria-hidden /> Hapus data
                     </button>
                   )}
-                  <ExportButton build={() => ({ filename: `DyeLIMS-pengajuan-${fileStamp()}`, sheets: [rowsSheet("Pengajuan", visible, `Daftar pengajuan laboratorium DyeLIMS · diunduh ${fmtDate(todayJakarta())}`)] })} />
+                  <ExportButton build={() => ({ filename: `DyeLIMS-pengajuan-${fileStamp()}`, sheets: showReport ? queueSheets(visible, fmtDate(todayJakarta())) : [rowsSheet("Pengajuan", visible, `Daftar pengajuan laboratorium DyeLIMS · diunduh ${fmtDate(todayJakarta())}`)] })} />
                 </span>
               </div>
             </div>

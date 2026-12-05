@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FileSpreadsheet, Loader2 } from "lucide-react";
 import { downloadXlsx, type SheetSpec } from "@/lib/export-xlsx";
+import { pivotByProcessor } from "@/lib/pivot";
 import { STATUS_LABEL, type SampleRow } from "./badges";
 import { fmtDate, fmtStamp } from "./SampleTable";
 
@@ -39,6 +40,16 @@ export function rowsSheet(name: string, rows: SampleRow[], title?: string): Shee
     columns: [{ header: "No", width: 5 }, ...COLUMNS.map(({ header, width }) => ({ header, width }))],
     rows: rows.map((r, i) => [i + 1, ...COLUMNS.map((c) => c.get(r) ?? null)]),
   };
+}
+
+/** Excel antrean untuk kepala: pivot urgent per grup pemroses, pivot semua per grup pemroses, dan detail. */
+export function queueSheets(rows: SampleRow[], stamp: string): SheetSpec[] {
+  const src = (list: SampleRow[]) => list.map((r) => ({ ...r, statusLabel: STATUS_LABEL[r.status] }));
+  return [
+    pivotByProcessor("Pivot urgent", `Pengajuan urgent per grup pemroses · diunduh ${stamp}`, src(rows.filter((r) => r.isUrgent))),
+    pivotByProcessor("Pivot semua", `Seluruh pengajuan per grup pemroses · diunduh ${stamp}`, src(rows)),
+    rowsSheet("Detail", rows, `Detail pengajuan laboratorium DyeLIMS · diunduh ${stamp}`),
+  ];
 }
 
 /** Nama file dengan tanggal hari ini (WIB), mis. DyeLIMS-pengajuan-2026-11-16.xlsx */
